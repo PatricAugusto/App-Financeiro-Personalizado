@@ -1,24 +1,50 @@
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { Button, Card, Progress, Text, XStack, YStack } from 'tamagui';
-import { View } from 'react-native';
-import type { Analytics, Summary } from '../financeDatabase';
+import type { Analytics, CategoryBudget, Summary } from '../financeDatabase';
+import { monthKey } from '../financeDate';
 import { formatMoney } from '../financeFormat';
 import { COLORS, HEX } from '../theme';
+import { CategoryBudgetList } from './CategoryBudgetList';
 import { MetricCard } from './MetricCard';
 
 export function FinanceDashboard({
   analytics,
   summary,
+  budgets,
+  selectedMonth,
   error,
+  notificationError,
+  loading,
+  notificationsEnabled,
   onAddTransaction,
+  onMonthChange,
+  onSaveBudget,
+  onEnableNotifications,
 }: {
   analytics: Analytics;
   summary: Summary;
+  budgets: CategoryBudget[];
+  selectedMonth: Date;
   error: string;
+  notificationError: string;
+  loading: boolean;
+  notificationsEnabled: boolean;
   onAddTransaction: () => void;
+  onMonthChange: (offset: number) => void;
+  onSaveBudget: (
+    categoryId: number,
+    month: string,
+    amountCents: number | null,
+    repeatMonthly: boolean,
+  ) => Promise<void>;
+  onEnableNotifications: () => Promise<boolean>;
 }) {
-  const monthLabel = new Date()
+  const monthLabel = selectedMonth
     .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
     .toUpperCase();
+  const isCurrentMonth = monthKey(selectedMonth) === monthKey(new Date());
+  const canMoveForward = selectedMonth.getFullYear() < new Date().getFullYear() ||
+    selectedMonth.getMonth() < new Date().getMonth();
   const previousMonthExpenseCents = analytics.previousMonthExpenseCents;
   const hasPreviousMonthExpenses = previousMonthExpenseCents > 0;
   const expenseChange = summary.expenseCents - previousMonthExpenseCents;
@@ -50,9 +76,35 @@ export function FinanceDashboard({
           <Text color={COLORS.white} fontSize={22} fontWeight="900">
             RESUMO FINANCEIRO
           </Text>
-          <Text color={COLORS.muted} fontSize={11} letterSpacing={1}>
-            {monthLabel}
-          </Text>
+          <XStack items="center" gap={8} style={{ flexDirection: 'row' }}>
+            <Button
+              backgroundColor={COLORS.field}
+              color={COLORS.white}
+              fontSize={18}
+              h={36}
+              onPress={() => onMonthChange(-1)}
+              rounded={10}
+              w={40}
+            >
+              ‹
+            </Button>
+            <Text color={COLORS.muted} flex={1} fontSize={11} letterSpacing={1} text="center">
+              {monthLabel}
+            </Text>
+            <Button
+              backgroundColor={COLORS.field}
+              color={COLORS.white}
+              disabled={!canMoveForward}
+              fontSize={18}
+              h={36}
+              onPress={() => onMonthChange(1)}
+              opacity={canMoveForward ? 1 : 0.4}
+              rounded={10}
+              w={40}
+            >
+              ›
+            </Button>
+          </XStack>
         </YStack>
         <Button
           backgroundColor={COLORS.pink}
@@ -69,6 +121,10 @@ export function FinanceDashboard({
       </YStack>
 
       {error ? <Text color={COLORS.pink} fontSize={13}>{error}</Text> : null}
+      {notificationError ? (
+        <Text color={COLORS.orange} fontSize={12}>{notificationError}</Text>
+      ) : null}
+      {loading ? <ActivityIndicator color={HEX.lime} /> : null}
 
       <Card
         backgroundColor={COLORS.surface}
@@ -108,6 +164,15 @@ export function FinanceDashboard({
         />
       </XStack>
 
+      <CategoryBudgetList
+        budgets={budgets}
+        month={monthKey(selectedMonth)}
+        canRequestNotifications={Platform.OS !== 'web' && isCurrentMonth}
+        notificationsEnabled={notificationsEnabled}
+        onSave={onSaveBudget}
+        onEnableNotifications={onEnableNotifications}
+      />
+
       <Card
         backgroundColor={COLORS.surface}
         borderColor={COLORS.line}
@@ -128,13 +193,13 @@ export function FinanceDashboard({
               const percentage = summary.expenseCents > 0
                 ? Math.round((category.expenseCents / summary.expenseCents) * 100)
                 : 0;
-              const barColor = index % 2 === 0 ? HEX.pink : HEX.orange;
+              const barColor = category.color || (index % 2 === 0 ? HEX.pink : HEX.orange);
 
               return (
                 <YStack key={category.category} gap={7}>
                   <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
                     <Text color={COLORS.white} fontSize={12} fontWeight="800">
-                      {category.category}
+                      {category.icon} {category.category}
                     </Text>
                     <Text color={COLORS.muted} fontSize={11}>
                       {formatMoney(category.expenseCents)} · {percentage}%

@@ -7,25 +7,42 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Button, Input, Text, XStack, YStack } from 'tamagui';
-import type { NewTransaction, TransactionKind } from '../financeDatabase';
+import type { Category, NewTransaction, Transaction, TransactionKind } from '../financeDatabase';
+import { dateInputValue, storedDateInputValue } from '../financeDate';
 import { parseAmount } from '../financeFormat';
-import { CATEGORIES, COLORS } from '../theme';
+import { COLORS } from '../theme';
+import { DatePickerField } from './DatePickerField';
 
 export function TransactionFormModal({
   visible,
+  categories,
+  transaction,
   onClose,
   onSubmit,
   onSaved,
 }: {
   visible: boolean;
+  categories: Category[];
+  transaction: Transaction | null;
   onClose: () => void;
-  onSubmit: (transaction: NewTransaction) => Promise<void>;
+  onSubmit: (transaction: NewTransaction, id?: number) => Promise<void>;
   onSaved: () => void;
 }) {
-  const [title, setTitle] = useState('');
-  const [amount, setAmount] = useState('');
-  const [kind, setKind] = useState<TransactionKind>('expense');
-  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [title, setTitle] = useState(transaction?.title ?? '');
+  const [amount, setAmount] = useState(
+    transaction
+      ? (transaction.amountCents / 100).toFixed(2).replace('.', ',')
+      : '',
+  );
+  const [kind, setKind] = useState<TransactionKind>(transaction?.kind ?? 'expense');
+  const [category, setCategory] = useState(
+    transaction?.category ?? categories.find((item) => !item.archived)?.name ?? '',
+  );
+  const [date, setDate] = useState(
+    transaction
+      ? storedDateInputValue(transaction.createdAt)
+      : dateInputValue(new Date()),
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -48,6 +65,10 @@ export function TransactionFormModal({
       setError('A descrição deve ter no máximo 80 caracteres.');
       return;
     }
+    if (!category) {
+      setError('Selecione uma categoria.');
+      return;
+    }
 
     setSaving(true);
     setError('');
@@ -57,11 +78,8 @@ export function TransactionFormModal({
         amountCents,
         kind,
         category,
-      });
-      setTitle('');
-      setAmount('');
-      setKind('expense');
-      setCategory(CATEGORIES[0]);
+        date,
+      }, transaction?.id);
       onClose();
       onSaved();
     } catch (saveError) {
@@ -75,6 +93,9 @@ export function TransactionFormModal({
     }
   }
 
+  const availableCategories = categories.filter(
+    (item) => !item.archived || item.name === transaction?.category,
+  );
   return (
     <Modal
       animationType="slide"
@@ -108,7 +129,7 @@ export function TransactionFormModal({
                 NOVA MOVIMENTAÇÃO
               </Text>
               <Text color={COLORS.white} fontSize={24} fontWeight="900">
-                Novo lançamento
+                {transaction ? 'Editar lançamento' : 'Novo lançamento'}
               </Text>
             </YStack>
             <Button
@@ -138,6 +159,13 @@ export function TransactionFormModal({
               selectedColor={COLORS.blue}
             />
           </XStack>
+
+          <DatePickerField
+            label="DATA DO LANÇAMENTO"
+            value={date}
+            onChange={setDate}
+            maximumDate={new Date()}
+          />
 
           <YStack gap={8}>
             <FieldLabel>DESCRIÇÃO</FieldLabel>
@@ -170,19 +198,22 @@ export function TransactionFormModal({
           <YStack gap={8}>
             <FieldLabel>CATEGORIA</FieldLabel>
             <XStack flexWrap="wrap" gap={8} style={{ flexDirection: 'row' }}>
-              {CATEGORIES.map((item) => (
+              {availableCategories.map((item) => (
                 <Button
-                  key={item}
-                  backgroundColor={category === item ? COLORS.lime : COLORS.field}
-                  borderColor={category === item ? COLORS.lime : COLORS.fieldBorder}
+                  key={item.id}
+                  backgroundColor={COLORS.field}
+                  borderColor={COLORS.fieldBorder}
                   rounded={18}
                   borderWidth={1}
-                  color={category === item ? COLORS.background : COLORS.white}
+                  color={category === item.name ? COLORS.background : COLORS.white}
                   h={36}
-                  onPress={() => setCategory(item)}
+                  onPress={() => setCategory(item.name)}
                   px={12}
+                  style={category === item.name
+                    ? { backgroundColor: item.color, borderColor: item.color }
+                    : undefined}
                 >
-                  {item}
+                  {item.icon} {item.name}
                 </Button>
               ))}
             </XStack>

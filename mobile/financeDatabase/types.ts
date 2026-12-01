@@ -20,10 +20,45 @@ export type Summary = {
   transactionCount: number;
 };
 
-export type NewTransaction = Omit<Transaction, 'id' | 'createdAt'>;
+export type NewTransaction = Omit<Transaction, 'id' | 'createdAt'> & {
+  date: string;
+};
+
+export type Category = {
+  id: number;
+  name: string;
+  icon: string;
+  color: string;
+  archived: boolean;
+  defaultBudgetCents: number | null;
+};
+
+export type CategoryDraft = Pick<Category, 'name' | 'icon' | 'color'>;
+
+export type CategoryBudget = {
+  categoryId: number;
+  category: string;
+  icon: string;
+  color: string;
+  amountCents: number | null;
+  spentCents: number;
+  hasMonthlyOverride: boolean;
+};
+
+export type TransactionFilters = {
+  search?: string;
+  category?: string;
+  kind?: TransactionKind | 'all';
+  fromDate?: string;
+  toDate?: string;
+  minAmountCents?: number | null;
+  maxAmountCents?: number | null;
+};
 
 export type CategoryExpense = {
   category: string;
+  icon: string;
+  color: string;
   expenseCents: number;
 };
 

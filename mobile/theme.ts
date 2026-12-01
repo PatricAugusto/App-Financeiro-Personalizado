@@ -21,11 +21,32 @@ export const HEX = {
   blue: '#74D7FF',
 } as const;
 
-export const CATEGORIES = [
-  'Comida',
-  'Transporte',
-  'Casa',
-  'Lazer',
-  'Trabalho',
-  'Outros',
+export const CATEGORY_ICONS = [
+  '🍽️',
+  '🚗',
+  '🏠',
+  '🎨',
+  '💼',
+  '✳',
+  '🛒',
+  '💊',
+  '📚',
+  '🐾',
+  '🎁',
+  '💡',
+  '✈️',
+  '🧾',
+  '💻',
+  '📱',
+];
+
+export const CATEGORY_COLORS = [
+  '#FF4FA3',
+  '#74D7FF',
+  '#D5FF36',
+  '#FF793F',
+  '#B89CFF',
+  '#F6F4EA',
+  '#FFCE4A',
+  '#7CE2B4',
 ];

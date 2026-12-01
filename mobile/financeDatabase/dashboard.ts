@@ -18,11 +18,13 @@ type PreviousMonthTotals = {
   expenseCents: number;
 };
 
-export async function loadDashboard(): Promise<Dashboard> {
+export async function loadDashboard(selectedMonth = new Date()): Promise<Dashboard> {
   const database = await getDatabase();
-  const monthStart = new Date();
-  monthStart.setDate(1);
-  monthStart.setHours(0, 0, 0, 0);
+  const monthStart = new Date(
+    selectedMonth.getFullYear(),
+    selectedMonth.getMonth(),
+    1,
+  );
   const nextMonthStart = new Date(monthStart);
   nextMonthStart.setMonth(nextMonthStart.getMonth() + 1);
   const previousMonthStart = new Date(monthStart);
@@ -53,11 +55,16 @@ export async function loadDashboard(): Promise<Dashboard> {
         nextMonthStart.toISOString(),
       ),
       database.getAllAsync<Analytics['categoryExpenses'][number]>(
-        `SELECT category, SUM(amount_cents) AS expenseCents
-         FROM transactions
-         WHERE kind = 'expense' AND created_at >= ? AND created_at < ?
-         GROUP BY category
-         ORDER BY expenseCents DESC, category ASC`,
+        `SELECT
+           t.category,
+           COALESCE(c.icon, '📌') AS icon,
+           COALESCE(c.color, '#FF4FA3') AS color,
+           SUM(t.amount_cents) AS expenseCents
+         FROM transactions t
+         LEFT JOIN categories c ON c.name = t.category
+         WHERE t.kind = 'expense' AND t.created_at >= ? AND t.created_at < ?
+         GROUP BY t.category, c.icon, c.color
+         ORDER BY expenseCents DESC, t.category ASC`,
         monthStart.toISOString(),
         nextMonthStart.toISOString(),
       ),

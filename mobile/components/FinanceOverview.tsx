@@ -1,23 +1,39 @@
-import { StyleSheet } from 'react-native';
+import { ActivityIndicator, StyleSheet } from 'react-native';
 import { Button, Card, Progress, Text, XStack, YStack } from 'tamagui';
-import type { Summary, Transaction } from '../financeDatabase';
+import type {
+  Category,
+  Summary,
+  Transaction,
+  TransactionFilters as TransactionFilterValues,
+} from '../financeDatabase';
 import { formatMoney } from '../financeFormat';
 import { COLORS } from '../theme';
 import { MetricCard } from './MetricCard';
 import { TransactionRow } from './TransactionRow';
+import { TransactionFilters } from './TransactionFilters';
 
 export function FinanceOverview({
   summary,
   transactions,
+  categories,
+  activeFilters,
+  filtering,
   error,
   onAddTransaction,
   onDeleteTransaction,
+  onEditTransaction,
+  onApplyFilters,
 }: {
   summary: Summary;
   transactions: Transaction[];
+  categories: Category[];
+  activeFilters: TransactionFilterValues;
+  filtering: boolean;
   error: string;
   onAddTransaction: () => void;
   onDeleteTransaction: (transaction: Transaction) => void;
+  onEditTransaction: (transaction: Transaction) => void;
+  onApplyFilters: (filters: TransactionFilterValues) => void;
 }) {
   return (
     <>
@@ -116,12 +132,20 @@ export function FinanceOverview({
         </Button>
       </YStack>
 
+      <TransactionFilters
+        categories={categories}
+        activeFilters={activeFilters}
+        onApply={onApplyFilters}
+      />
+
       {error ? (
         <Text color={COLORS.pink} fontSize={13} mb={12}>
           {error}
         </Text>
       ) : null}
-      {transactions.length === 0 ? (
+      {filtering ? (
+        <ActivityIndicator color={COLORS.lime} style={styles.loader} />
+      ) : transactions.length === 0 ? (
         <Card
           backgroundColor={COLORS.surface}
           borderColor={COLORS.line}
@@ -130,21 +154,31 @@ export function FinanceOverview({
           p={16}
         >
           <Text color={COLORS.white} fontSize={15} fontWeight="800">
-            Nenhum lançamento por enquanto
+            {hasActiveFilters(activeFilters)
+              ? 'Nenhum lançamento encontrado'
+              : 'Nenhum lançamento por enquanto'}
           </Text>
           <Text color={COLORS.muted} fontSize={13} mt={8}>
-            Adicione uma receita ou despesa para começar a acompanhar suas finanças.
+            {hasActiveFilters(activeFilters)
+              ? 'Ajuste os filtros e tente novamente.'
+              : 'Adicione uma receita ou despesa para começar a acompanhar suas finanças.'}
           </Text>
         </Card>
       ) : (
         <YStack gap={8}>
-          {transactions.map((transaction) => (
-            <TransactionRow
-              key={transaction.id}
-              onDelete={() => onDeleteTransaction(transaction)}
-              transaction={transaction}
-            />
-          ))}
+          {transactions.map((transaction) => {
+            const category = categories.find((item) => item.name === transaction.category);
+            return (
+              <TransactionRow
+                key={transaction.id}
+                onDelete={() => onDeleteTransaction(transaction)}
+                onEdit={() => onEditTransaction(transaction)}
+                transaction={transaction}
+                categoryIcon={category?.icon}
+                categoryColor={category?.color}
+              />
+            );
+          })}
         </YStack>
       )}
 
@@ -159,4 +193,19 @@ const styles = StyleSheet.create({
   balanceCard: {
     transform: [{ rotate: '-1deg' }],
   },
+  loader: {
+    marginVertical: 24,
+  },
 });
+
+function hasActiveFilters(filters: TransactionFilterValues) {
+  return Boolean(
+    filters.search ||
+    filters.category ||
+    (filters.kind && filters.kind !== 'all') ||
+    filters.fromDate ||
+    filters.toDate ||
+    filters.minAmountCents !== null && filters.minAmountCents !== undefined ||
+    filters.maxAmountCents !== null && filters.maxAmountCents !== undefined,
+  );
+}
