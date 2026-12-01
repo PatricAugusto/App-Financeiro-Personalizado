@@ -1,0 +1,44 @@
+import { Platform } from 'react-native';
+import { Card, Text, XStack } from 'tamagui';
+import { formatMoney } from '../financeFormat';
+import { COLORS } from '../theme';
+
+export function MetricCard({
+  label,
+  value,
+  color,
+  symbol,
+}: {
+  label: string;
+  value: number;
+  color: 'blue' | 'pink';
+  symbol: string;
+}) {
+  return (
+    <Card
+      backgroundColor={COLORS.surface}
+      borderColor={COLORS.line}
+      rounded={18}
+      borderWidth={1}
+      flex={1}
+      p={12}
+    >
+      <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
+        <Text color={COLORS.muted} fontSize={9} fontWeight="900" letterSpacing={0.6}>
+          {label}
+        </Text>
+        <Text color={color} fontSize={15} fontWeight="900">{symbol}</Text>
+      </XStack>
+      <Text
+        color={color}
+        fontSize={18}
+        fontWeight="900"
+        mt={12}
+        numberOfLines={1}
+        {...(Platform.OS === 'web' ? {} : { adjustsFontSizeToFit: true })}
+      >
+        {formatMoney(value)}
+      </Text>
+    </Card>
+  );
+}

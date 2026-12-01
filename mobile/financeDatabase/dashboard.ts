@@ -1,0 +1,95 @@
+import { getDatabase } from './connection';
+import type {
+  Analytics,
+  Dashboard,
+  Summary,
+  Transaction,
+} from './types';
+
+type Totals = {
+  incomeCents: number;
+  expenseCents: number;
+  transactionCount: number;
+};
+
+type MonthlyTotals = Pick<Totals, 'incomeCents' | 'expenseCents'>;
+
+type PreviousMonthTotals = {
+  expenseCents: number;
+};
+
+export async function loadDashboard(): Promise<Dashboard> {
+  const database = await getDatabase();
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+  const nextMonthStart = new Date(monthStart);
+  nextMonthStart.setMonth(nextMonthStart.getMonth() + 1);
+  const previousMonthStart = new Date(monthStart);
+  previousMonthStart.setMonth(previousMonthStart.getMonth() - 1);
+
+  const [transactions, totals, monthlyTotals, categoryExpenses, previousMonthTotals] =
+    await Promise.all([
+      database.getAllAsync<Transaction>(`
+        SELECT id, title, amount_cents AS amountCents, kind, category, created_at AS createdAt
+        FROM transactions
+        ORDER BY created_at DESC, id DESC
+        LIMIT 50
+      `),
+      database.getFirstAsync<Totals>(`
+        SELECT
+          COALESCE(SUM(CASE WHEN kind = 'income' THEN amount_cents ELSE 0 END), 0) AS incomeCents,
+          COALESCE(SUM(CASE WHEN kind = 'expense' THEN amount_cents ELSE 0 END), 0) AS expenseCents,
+          COUNT(*) AS transactionCount
+        FROM transactions
+      `),
+      database.getFirstAsync<MonthlyTotals>(
+        `SELECT
+          COALESCE(SUM(CASE WHEN kind = 'income' THEN amount_cents ELSE 0 END), 0) AS incomeCents,
+          COALESCE(SUM(CASE WHEN kind = 'expense' THEN amount_cents ELSE 0 END), 0) AS expenseCents
+        FROM transactions
+        WHERE created_at >= ? AND created_at < ?`,
+        monthStart.toISOString(),
+        nextMonthStart.toISOString(),
+      ),
+      database.getAllAsync<Analytics['categoryExpenses'][number]>(
+        `SELECT category, SUM(amount_cents) AS expenseCents
+         FROM transactions
+         WHERE kind = 'expense' AND created_at >= ? AND created_at < ?
+         GROUP BY category
+         ORDER BY expenseCents DESC, category ASC`,
+        monthStart.toISOString(),
+        nextMonthStart.toISOString(),
+      ),
+      database.getFirstAsync<PreviousMonthTotals>(
+        `SELECT COALESCE(SUM(amount_cents), 0) AS expenseCents
+         FROM transactions
+         WHERE kind = 'expense' AND created_at >= ? AND created_at < ?`,
+        previousMonthStart.toISOString(),
+        monthStart.toISOString(),
+      ),
+    ]);
+
+  if (!totals || !monthlyTotals || !previousMonthTotals) {
+    throw new Error('Não foi possível calcular o resumo financeiro local.');
+  }
+
+  const xp = totals.transactionCount * 10;
+
+  const summary: Summary = {
+    balanceCents: totals.incomeCents - totals.expenseCents,
+    incomeCents: monthlyTotals.incomeCents,
+    expenseCents: monthlyTotals.expenseCents,
+    xp,
+    level: Math.floor(xp / 100) + 1,
+    xpIntoLevel: xp % 100,
+    xpToNextLevel: 100,
+    transactionCount: totals.transactionCount,
+  };
+  const analytics: Analytics = {
+    categoryExpenses,
+    previousMonthExpenseCents: previousMonthTotals.expenseCents,
+  };
+
+  return { transactions, summary, analytics };
+}

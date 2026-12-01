@@ -29,10 +29,14 @@ O backend continua disponível para desenvolvimento independente, mas o app loca
 
 ## Primeiro incremento
 
-- Jornada financeira e painel da guilda com ouro recebido, gastos e análise por categoria.
+- Visão geral e resumo mensal com saldo, receitas, despesas e análise por categoria.
 - Registro de lançamentos com tipo e categoria.
 - Exclusão de lançamentos com confirmação.
 - Persistência local no SQLite do app.
-- Progressão inicial: 10 XP por lançamento e níveis de 100 XP.
+- Pontuação de 10 pontos por lançamento, com faixas de progresso a cada 100 pontos.
+- Tela de abertura vetorial com identidade visual Kane.
+
+A interface fica separada em componentes por responsabilidade, com tema e formatação financeira compartilhados.
+O acesso ao SQLite também é separado entre conexão, lançamentos e cálculo do resumo.
 
 O banco `grana-na-rua.db` é criado automaticamente no armazenamento privado do app.
