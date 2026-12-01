@@ -93,7 +93,7 @@ export function FinanceOverview({
         />
       </XStack>
 
-      <XStack items="center" justify="space-between" mt={24} mb={12} style={{ flexDirection: 'row' }}>
+      <YStack gap={12} mt={24} mb={12}>
         <YStack gap={0}>
           <Text color={COLORS.white} fontSize={20} fontWeight="900" letterSpacing={-0.6}>
             ÚLTIMOS LANÇAMENTOS
@@ -110,10 +110,11 @@ export function FinanceOverview({
           fontWeight="900"
           h={44}
           onPress={onAddTransaction}
+          w="100%"
         >
-          + LANÇAMENTO
+          + NOVO LANÇAMENTO
         </Button>
-      </XStack>
+      </YStack>
 
       {error ? (
         <Text color={COLORS.pink} fontSize={13} mb={12}>

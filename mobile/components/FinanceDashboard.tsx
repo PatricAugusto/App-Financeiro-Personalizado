@@ -45,7 +45,7 @@ export function FinanceDashboard({
 
   return (
     <YStack gap={14} mt={20}>
-      <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
+      <YStack gap={12}>
         <YStack gap={4}>
           <Text color={COLORS.white} fontSize={22} fontWeight="900">
             RESUMO FINANCEIRO
@@ -62,10 +62,11 @@ export function FinanceDashboard({
           h={42}
           onPress={onAddTransaction}
           rounded={14}
+          w="100%"
         >
-          + LANÇAMENTO
+          + NOVO LANÇAMENTO
         </Button>
-      </XStack>
+      </YStack>
 
       {error ? <Text color={COLORS.pink} fontSize={13}>{error}</Text> : null}
 

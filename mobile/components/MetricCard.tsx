@@ -23,8 +23,15 @@ export function MetricCard({
       flex={1}
       p={12}
     >
-      <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
-        <Text color={COLORS.muted} fontSize={9} fontWeight="900" letterSpacing={0.6}>
+      <XStack items="center" gap={4} style={{ flexDirection: 'row' }}>
+        <Text
+          color={COLORS.muted}
+          flex={1}
+          fontSize={9}
+          fontWeight="900"
+          letterSpacing={0.6}
+          numberOfLines={2}
+        >
           {label}
         </Text>
         <Text color={color} fontSize={15} fontWeight="900">{symbol}</Text>
