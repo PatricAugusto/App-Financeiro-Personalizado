@@ -108,6 +108,15 @@ export async function createTransaction(input: NewTransaction): Promise<Transact
   return transaction;
 }
 
+export async function deleteTransaction(id: number): Promise<void> {
+  const database = await getDatabase();
+  const result = await database.runAsync('DELETE FROM transactions WHERE id = ?', id);
+
+  if (result.changes === 0) {
+    throw new Error('Este lançamento não foi encontrado no dispositivo.');
+  }
+}
+
 export async function loadDashboard(): Promise<Dashboard> {
   const database = await getDatabase();
   const monthStart = new Date();

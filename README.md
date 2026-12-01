@@ -29,8 +29,9 @@ O backend continua disponível para desenvolvimento independente, mas o app loca
 
 ## Primeiro incremento
 
-- Dashboard com saldo, entradas e despesas do mês.
+- Jornada financeira e painel da guilda com ouro recebido, gastos e análise por categoria.
 - Registro de lançamentos com tipo e categoria.
+- Exclusão de lançamentos com confirmação.
 - Persistência local no SQLite do app.
 - Progressão inicial: 10 XP por lançamento e níveis de 100 XP.
 

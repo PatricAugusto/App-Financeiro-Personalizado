@@ -23,6 +23,7 @@ import {
 } from 'tamagui';
 import {
   createTransaction,
+  deleteTransaction,
   loadDashboard,
   type Analytics,
   type Summary,
@@ -100,6 +101,9 @@ function AppContent() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
+  const [transactionToDelete, setTransactionToDelete] = useState<Transaction | null>(null);
+  const [deleteError, setDeleteError] = useState('');
+  const [deleting, setDeleting] = useState(false);
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [kind, setKind] = useState<TransactionKind>('expense');
@@ -120,7 +124,7 @@ function AppContent() {
           setError(
             loadError instanceof Error
               ? loadError.message
-              : 'Não foi possível carregar os dados salvos no dispositivo.',
+              : 'Não foi possível carregar seu grimório financeiro.',
           );
         }
       })
@@ -139,11 +143,11 @@ function AppContent() {
     const trimmedTitle = title.trim();
     const amountCents = parseAmount(amount);
     if (!trimmedTitle || amountCents === null) {
-      setError('Preencha a descrição e um valor maior que zero.');
+      setError('Informe o nome do registro e um valor maior que zero.');
       return;
     }
     if (trimmedTitle.length > 80) {
-      setError('A descrição pode ter no máximo 80 caracteres.');
+      setError('O nome do registro deve ter no máximo 80 caracteres.');
       return;
     }
 
@@ -170,10 +174,47 @@ function AppContent() {
       setError(
         saveError instanceof Error
           ? saveError.message
-          : 'Não foi possível salvar o lançamento.',
+          : 'Não foi possível registrar esta jornada.',
       );
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function confirmDeleteTransaction() {
+    if (!transactionToDelete || deleting) {
+      return;
+    }
+
+    const selectedTransaction = transactionToDelete;
+    setDeleting(true);
+    setDeleteError('');
+    let deleted = false;
+
+    try {
+      await deleteTransaction(selectedTransaction.id);
+      deleted = true;
+      setTransactionToDelete(null);
+      setTransactions((current) =>
+        current.filter((transaction) => transaction.id !== selectedTransaction.id),
+      );
+
+      const dashboard = await loadDashboard();
+      setTransactions(dashboard.transactions);
+      setSummary(dashboard.summary);
+      setAnalytics(dashboard.analytics);
+    } catch (deleteFailure) {
+      const message = deleteFailure instanceof Error
+        ? deleteFailure.message
+        : 'Não foi possível atualizar o grimório.';
+
+      if (deleted) {
+        setError(`O registro foi apagado, mas o painel não pôde ser atualizado: ${message}`);
+      } else {
+        setDeleteError(message);
+      }
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -196,7 +237,7 @@ function AppContent() {
           </YStack>
           <View style={styles.levelBadge}>
             <Text color={COLORS.background} fontSize={12} fontWeight="900">
-              LVL {String(summary.level).padStart(2, '0')}
+              NÍVEL {String(summary.level).padStart(2, '0')}
             </Text>
           </View>
         </XStack>
@@ -214,7 +255,7 @@ function AppContent() {
         >
           <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
             <Text color={COLORS.background} fontSize={11} fontWeight="900" letterSpacing={1.5}>
-              SALDO TOTAL
+              TESOURO TOTAL
             </Text>
             <Text color={COLORS.background} fontSize={22}>✳</Text>
           </XStack>
@@ -231,7 +272,7 @@ function AppContent() {
           </Text>
           <XStack items="center" justify="space-between" mt={16} style={{ flexDirection: 'row' }}>
             <Text color={COLORS.background} fontSize={12} fontWeight="700">
-              SUA GRANA, SUAS REGRAS.
+              SEU TESOURO, SUA ESTRATÉGIA.
             </Text>
             <Text color={COLORS.background} fontSize={12} fontWeight="900">
               #{String(summary.transactionCount).padStart(3, '0')}
@@ -250,10 +291,10 @@ function AppContent() {
           <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
             <YStack>
               <Text color={COLORS.white} fontSize={15} fontWeight="900">
-                MISSÃO: DOMINAR O MÊS
+                MISSÃO DO MÊS
               </Text>
               <Text color={COLORS.muted} fontSize={12} mt={4}>
-                +10 XP a cada lançamento
+                +10 XP por registro
               </Text>
             </YStack>
             <Text color={COLORS.orange} fontSize={24} fontWeight="900">
@@ -269,19 +310,19 @@ function AppContent() {
             <Progress.Indicator backgroundColor={COLORS.pink} />
           </Progress>
           <Text color={COLORS.muted} fontSize={11} mt={8}>
-            {summary.xpToNextLevel - summary.xpIntoLevel} XP para o próximo nível
+            {summary.xpToNextLevel - summary.xpIntoLevel} XP até o próximo nível
           </Text>
         </Card>
 
         <XStack gap={12} mt={16} style={{ flexDirection: 'row' }}>
           <MetricCard
-            label="ENTROU NO MÊS"
+            label="OURO OBTIDO"
             value={summary.incomeCents}
             color={COLORS.blue}
             symbol="↗"
           />
           <MetricCard
-            label="SAIU NO MÊS"
+            label="OURO GASTO"
             value={summary.expenseCents}
             color={COLORS.pink}
             symbol="↙"
@@ -291,10 +332,10 @@ function AppContent() {
         <XStack items="center" justify="space-between" mt={24} mb={12} style={{ flexDirection: 'row' }}>
           <YStack gap={0}>
             <Text color={COLORS.white} fontSize={20} fontWeight="900" letterSpacing={-0.6}>
-              ÚLTIMAS MOVES
+              ÚLTIMOS REGISTROS
             </Text>
             <Text color={COLORS.muted} fontSize={11} letterSpacing={1}>
-              CADA ESCOLHA CONTA
+              CADA ESCOLHA FORJA SUA JORNADA
             </Text>
           </YStack>
           <Button
@@ -309,7 +350,7 @@ function AppContent() {
               setModalVisible(true);
             }}
           >
-            + NOVO
+            + REGISTRO
           </Button>
         </XStack>
 
@@ -329,22 +370,29 @@ function AppContent() {
             p={16}
           >
             <Text color={COLORS.white} fontSize={15} fontWeight="800">
-              Seu mural ainda está vazio.
+              Sua crônica ainda está vazia.
             </Text>
             <Text color={COLORS.muted} fontSize={13} mt={8}>
-              Registre a primeira move e ganhe seus primeiros 10 XP.
+              Registre sua primeira entrada ou gasto e conquiste +10 XP.
             </Text>
           </Card>
         ) : (
           <YStack gap={8}>
             {transactions.map((transaction) => (
-              <TransactionRow key={transaction.id} transaction={transaction} />
+              <TransactionRow
+                key={transaction.id}
+                onDelete={() => {
+                  setDeleteError('');
+                  setTransactionToDelete(transaction);
+                }}
+                transaction={transaction}
+              />
             ))}
           </YStack>
         )}
 
         <Text color="dust" fontSize={10} fontWeight="800" letterSpacing={1.3} text="center" mt={20}>
-          KANE. NO CONTROLE.
+          KANE. FORJE SUA JORNADA.
         </Text>
           </>
         ) : (
@@ -372,7 +420,7 @@ function AppContent() {
           onPress={() => setActivePage('home')}
           rounded={14}
         >
-          INÍCIO
+          JORNADA
         </Button>
         <Button
           backgroundColor={activePage === 'dashboard' ? COLORS.lime : COLORS.surface}
@@ -412,10 +460,10 @@ function AppContent() {
             <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
               <YStack>
                 <Text color={COLORS.lime} fontSize={11} fontWeight="900" letterSpacing={1.4}>
-                  REGISTRE SUA MOVE
+                  ESCREVA SUA JORNADA
                 </Text>
                 <Text color={COLORS.white} fontSize={24} fontWeight="900">
-                  Novo lançamento
+                  Novo registro
                 </Text>
               </YStack>
               <Button
@@ -448,7 +496,7 @@ function AppContent() {
 
             <YStack gap={8}>
               <Text color={COLORS.muted} fontSize={11} fontWeight="800" letterSpacing={1}>
-                DESCRIÇÃO
+                NOME DO REGISTRO
               </Text>
               <Input
                 autoCapitalize="sentences"
@@ -512,11 +560,82 @@ function AppContent() {
               onPress={() => void saveTransaction()}
               opacity={submitting ? 0.7 : 1}
             >
-              {submitting ? 'SALVANDO...' : 'SALVAR E GANHAR +10 XP'}
+              {submitting ? 'REGISTRANDO...' : 'CONCLUIR E GANHAR +10 XP'}
             </Button>
             {error ? <Text color={COLORS.pink} fontSize={13}>{error}</Text> : null}
           </YStack>
         </KeyboardAvoidingView>
+      </Modal>
+
+      <Modal
+        animationType="fade"
+        onRequestClose={() => {
+          if (!deleting) {
+            setTransactionToDelete(null);
+            setDeleteError('');
+          }
+        }}
+        transparent
+        visible={transactionToDelete !== null}
+      >
+        <View style={styles.deleteBackdrop}>
+          <YStack
+            backgroundColor={COLORS.surface}
+            borderColor={COLORS.line}
+            borderWidth={1}
+            gap={14}
+            p={20}
+            rounded={20}
+            style={styles.deleteCard}
+          >
+            <Text color={COLORS.pink} fontSize={12} fontWeight="900" letterSpacing={1}>
+              REMOVER DA CRÔNICA?
+            </Text>
+            <Text color={COLORS.white} fontSize={15} fontWeight="700">
+              {transactionToDelete?.title}
+            </Text>
+            <Text color={COLORS.muted} fontSize={13}>
+              Este registro será apagado permanentemente do seu grimório.
+            </Text>
+            {deleteError ? (
+              <Text color={COLORS.pink} fontSize={12}>
+                {deleteError}
+              </Text>
+            ) : null}
+            <XStack gap={10} style={{ flexDirection: 'row' }}>
+              <Button
+                backgroundColor={COLORS.line}
+                color={COLORS.white}
+                disabled={deleting}
+                flex={1}
+                fontSize={11}
+                fontWeight="900"
+                h={44}
+                onPress={() => {
+                  setTransactionToDelete(null);
+                  setDeleteError('');
+                }}
+                rounded={12}
+              >
+                MANTER
+              </Button>
+              <Button
+                backgroundColor={COLORS.pink}
+                color={COLORS.white}
+                disabled={deleting}
+                flex={1}
+                fontSize={11}
+                fontWeight="900"
+                h={44}
+                onPress={() => void confirmDeleteTransaction()}
+                opacity={deleting ? 0.7 : 1}
+                rounded={12}
+              >
+                {deleting ? 'APAGANDO...' : 'APAGAR REGISTRO'}
+              </Button>
+            </XStack>
+          </YStack>
+        </View>
       </Modal>
     </SafeAreaView>
   );
@@ -586,11 +705,11 @@ function AnalyticsPage({
     : 0;
   const comparisonLabel = !hasPreviousMonthData
     ? summary.expenseCents > 0
-      ? 'SEM HISTÓRICO PARA COMPARAR'
-      : 'SEM DESPESAS NO PERÍODO'
+      ? 'SEM CRÔNICA DO CICLO ANTERIOR'
+      : 'NENHUM OURO GASTO NESTE CICLO'
     : expenseChange === 0
-      ? 'SEM VARIAÇÃO VS. MÊS ANTERIOR'
-      : `${expenseChange > 0 ? '+' : ''}${expenseChangePercent}% VS. MÊS ANTERIOR`;
+      ? 'GASTO IGUAL AO CICLO ANTERIOR'
+      : `${expenseChange > 0 ? '+' : ''}${expenseChangePercent}% VS. CICLO ANTERIOR`;
   const comparisonColor = hasPreviousMonthData
     ? expenseChange > 0
       ? COLORS.pink
@@ -607,10 +726,10 @@ function AnalyticsPage({
       <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
         <YStack gap={4}>
           <Text color={COLORS.white} fontSize={22} fontWeight="900">
-            DASHBOARD
+            PAINEL DA GUILDA
           </Text>
           <Text color={COLORS.muted} fontSize={11} letterSpacing={1}>
-            ANÁLISE DE {monthLabel}
+            CRÔNICA DE {monthLabel}
           </Text>
         </YStack>
         <Button
@@ -622,7 +741,7 @@ function AnalyticsPage({
           onPress={onAddTransaction}
           rounded={14}
         >
-          + NOVO
+          + REGISTRO
         </Button>
       </XStack>
 
@@ -641,7 +760,7 @@ function AnalyticsPage({
         rounded={20}
       >
         <Text color={COLORS.muted} fontSize={11} fontWeight="900" letterSpacing={1}>
-          GASTOS NO MÊS
+          OURO GASTO NO MÊS
         </Text>
         <Text color={COLORS.pink} fontSize={32} fontWeight="900" mt={8}>
           {formatMoney(summary.expenseCents)}
@@ -651,20 +770,20 @@ function AnalyticsPage({
         </Text>
         {hasPreviousMonthData ? (
           <Text color={COLORS.muted} fontSize={11} mt={4}>
-            Mês anterior: {formatMoney(previousMonthExpenseCents)}
+            Ciclo anterior: {formatMoney(previousMonthExpenseCents)}
           </Text>
         ) : null}
       </Card>
 
       <XStack gap={10} style={{ flexDirection: 'row' }}>
         <MetricCard
-          label="ENTRADAS NO MÊS"
+          label="OURO RECEBIDO"
           value={summary.incomeCents}
           color={COLORS.blue}
           symbol="↗"
         />
         <MetricCard
-          label="SAÍDAS NO MÊS"
+          label="OURO GASTO"
           value={summary.expenseCents}
           color={COLORS.pink}
           symbol="↙"
@@ -679,11 +798,11 @@ function AnalyticsPage({
         rounded={20}
       >
         <Text color={COLORS.white} fontSize={15} fontWeight="900">
-          GASTOS POR CATEGORIA
+          DESTINO DO OURO
         </Text>
         {analytics.categoryExpenses.length === 0 && !loading ? (
           <Text color={COLORS.muted} fontSize={13} mt={12}>
-            Seus gastos por categoria aparecerão aqui.
+            Seus registros revelarão onde o ouro está sendo gasto.
           </Text>
         ) : (
           <YStack gap={14} mt={14}>
@@ -726,11 +845,11 @@ function AnalyticsPage({
         rounded={20}
       >
         <Text color={COLORS.white} fontSize={15} fontWeight="900">
-          USO DAS ENTRADAS
+          USO DAS RECOMPENSAS
         </Text>
         {incomeUsagePercent === null ? (
           <Text color={COLORS.muted} fontSize={13} mt={8}>
-            Registre uma entrada para acompanhar quanto da renda foi utilizada.
+            Registre uma recompensa para calcular quanto da sua renda foi utilizada.
           </Text>
         ) : (
           <>
@@ -743,7 +862,7 @@ function AnalyticsPage({
               <Progress.Indicator backgroundColor={COLORS.blue} />
             </Progress>
             <Text color={COLORS.muted} fontSize={11} mt={8}>
-              {incomeUsagePercent}% das entradas do mês foram usadas.
+              {incomeUsagePercent}% do ouro recebido neste ciclo foi gasto.
             </Text>
           </>
         )}
@@ -752,7 +871,13 @@ function AnalyticsPage({
   );
 }
 
-function TransactionRow({ transaction }: { transaction: Transaction }) {
+function TransactionRow({
+  onDelete,
+  transaction,
+}: {
+  onDelete: () => void;
+  transaction: Transaction;
+}) {
   const isIncome = transaction.kind === 'income';
   const color = isIncome ? COLORS.blue : COLORS.pink;
   const hexColor = isIncome ? HEX.blue : HEX.pink;
@@ -788,6 +913,18 @@ function TransactionRow({ transaction }: { transaction: Transaction }) {
       <Text color={color} fontSize={14} fontWeight="900">
         {isIncome ? '+' : '−'} {formatMoney(transaction.amountCents)}
       </Text>
+      <Button
+        backgroundColor={COLORS.field}
+        color={COLORS.pink}
+        fontSize={9}
+        fontWeight="900"
+        h={34}
+        onPress={onDelete}
+        px={7}
+        rounded={10}
+      >
+        APAGAR
+      </Button>
     </XStack>
   );
 }
@@ -864,6 +1001,17 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
     backgroundColor: 'rgba(0,0,0,0.68)',
+  },
+  deleteBackdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    backgroundColor: 'rgba(0,0,0,0.68)',
+  },
+  deleteCard: {
+    width: '100%',
+    maxWidth: 420,
+    alignSelf: 'center',
   },
   transactionIcon: {
     width: 42,
