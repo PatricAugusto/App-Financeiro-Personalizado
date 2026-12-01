@@ -1,0 +1,11 @@
+node_modules/
+**/node_modules/
+backend/data/
+mobile/.expo/
+mobile/.tamagui/
+mobile/web-build/
+mobile/dist/
+mobile/dist-web/
+.env
+**/.env
+*.log

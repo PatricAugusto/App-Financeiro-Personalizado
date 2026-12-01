@@ -1,0 +1,12 @@
+{
+  "name": "grana-na-rua",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:api": "npm --prefix backend run dev",
+    "dev:mobile": "npm --prefix mobile start",
+    "test:api": "npm --prefix backend test",
+    "typecheck:mobile": "npm --prefix mobile run typecheck",
+    "lint:mobile": "npm --prefix mobile run lint"
+  }
+}
