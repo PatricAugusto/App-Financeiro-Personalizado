@@ -9,7 +9,6 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -22,24 +21,15 @@ import {
   XStack,
   YStack,
 } from 'tamagui';
+import {
+  createTransaction,
+  loadDashboard,
+  type Summary,
+  type Transaction,
+  type TransactionKind,
+} from './financeDatabase';
 import tamaguiConfig from './tamagui.config';
 
-function resolveApiUrl() {
-  const override = process.env.EXPO_PUBLIC_API_URL?.trim();
-  if (override) {
-    return override.replace(/\/+$/, '');
-  }
-
-  const hostUri = Platform.OS === 'web' ? undefined : Constants.expoConfig?.hostUri;
-  if (hostUri) {
-    const host = new URL(`http://${hostUri}`).hostname;
-    return `http://${host}:3001`;
-  }
-
-  return 'http://localhost:3001';
-}
-
-const API_URL = resolveApiUrl();
 const CATEGORIES = ['Comida', 'Transporte', 'Casa', 'Lazer', 'Trabalho', 'Outros'];
 const COLORS = {
   background: 'ink',
@@ -63,33 +53,6 @@ const HEX = {
   orange: '#FF793F',
   blue: '#74D7FF',
 } as const;
-
-type Transaction = {
-  id: number;
-  title: string;
-  amountCents: number;
-  kind: 'income' | 'expense';
-  category: string;
-  createdAt: string;
-};
-
-type Summary = {
-  balanceCents: number;
-  incomeCents: number;
-  expenseCents: number;
-  xp: number;
-  level: number;
-  xpIntoLevel: number;
-  xpToNextLevel: number;
-  transactionCount: number;
-};
-
-type Dashboard = {
-  transactions: Transaction[];
-  summary: Summary;
-};
-
-type TransactionKind = Transaction['kind'];
 
 const emptySummary: Summary = {
   balanceCents: 0,
@@ -124,24 +87,6 @@ function parseAmount(value: string) {
   return Math.round(amount * 100);
 }
 
-async function fetchDashboard(): Promise<Dashboard> {
-  const [transactionsResponse, summaryResponse] = await Promise.all([
-    fetch(`${API_URL}/api/transactions`),
-    fetch(`${API_URL}/api/summary`),
-  ]);
-
-  if (!transactionsResponse.ok || !summaryResponse.ok) {
-    throw new Error('A API não conseguiu carregar seus dados.');
-  }
-
-  const transactionsData: { transactions: Transaction[] } = await transactionsResponse.json();
-  const summaryData: Summary = await summaryResponse.json();
-  return {
-    transactions: transactionsData.transactions,
-    summary: summaryData,
-  };
-}
-
 function AppContent() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [summary, setSummary] = useState<Summary>(emptySummary);
@@ -156,7 +101,7 @@ function AppContent() {
 
   useEffect(() => {
     let active = true;
-    fetchDashboard()
+    loadDashboard()
       .then((dashboard) => {
         if (active) {
           setTransactions(dashboard.transactions);
@@ -168,7 +113,7 @@ function AppContent() {
           setError(
             loadError instanceof Error
               ? loadError.message
-              : 'Não foi possível conectar à API. Confira se o servidor está ativo.',
+              : 'Não foi possível carregar os dados salvos no dispositivo.',
           );
         }
       })
@@ -184,37 +129,33 @@ function AppContent() {
   }, []);
 
   async function saveTransaction() {
+    const trimmedTitle = title.trim();
     const amountCents = parseAmount(amount);
-    if (!title.trim() || amountCents === null) {
+    if (!trimmedTitle || amountCents === null) {
       setError('Preencha a descrição e um valor maior que zero.');
+      return;
+    }
+    if (trimmedTitle.length > 80) {
+      setError('A descrição pode ter no máximo 80 caracteres.');
       return;
     }
 
     setSubmitting(true);
     setError('');
     try {
-      const response = await fetch(`${API_URL}/api/transactions`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          title: title.trim(),
-          amountCents,
-          kind,
-          category,
-        }),
+      await createTransaction({
+        title: trimmedTitle,
+        amountCents,
+        kind,
+        category,
       });
-
-      if (!response.ok) {
-        const result: { error?: string } = await response.json();
-        throw new Error(result.error ?? 'Não foi possível salvar o lançamento.');
-      }
 
       setTitle('');
       setAmount('');
       setKind('expense');
       setCategory(CATEGORIES[0]);
       setModalVisible(false);
-      const dashboard = await fetchDashboard();
+      const dashboard = await loadDashboard();
       setTransactions(dashboard.transactions);
       setSummary(dashboard.summary);
     } catch (saveError) {
