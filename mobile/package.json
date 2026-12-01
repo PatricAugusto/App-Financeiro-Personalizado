@@ -6,7 +6,9 @@
     "@tamagui/config": "^3.3.3",
     "@tamagui/web": "^3.3.3",
     "expo": "~58.1.0",
+    "expo-constants": "~58.0.16",
     "expo-status-bar": "~58.0.5",
+    "expo-system-ui": "~58.0.7",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -26,9 +28,9 @@
     "react-dom": "19.3.0"
   },
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "start": "expo start --lan --go",
+    "android": "expo start --android --lan",
+    "ios": "expo start --ios --lan",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint"

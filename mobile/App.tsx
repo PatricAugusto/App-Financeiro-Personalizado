@@ -9,6 +9,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -23,7 +24,22 @@ import {
 } from 'tamagui';
 import tamaguiConfig from './tamagui.config';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3001';
+function resolveApiUrl() {
+  const override = process.env.EXPO_PUBLIC_API_URL?.trim();
+  if (override) {
+    return override.replace(/\/+$/, '');
+  }
+
+  const hostUri = Platform.OS === 'web' ? undefined : Constants.expoConfig?.hostUri;
+  if (hostUri) {
+    const host = new URL(`http://${hostUri}`).hostname;
+    return `http://${host}:3001`;
+  }
+
+  return 'http://localhost:3001';
+}
+
+const API_URL = resolveApiUrl();
 const CATEGORIES = ['Comida', 'Transporte', 'Casa', 'Lazer', 'Trabalho', 'Outros'];
 const COLORS = {
   background: 'ink',
@@ -254,7 +270,7 @@ function AppContent() {
             letterSpacing={-1.8}
             mt={12}
             numberOfLines={1}
-            adjustsFontSizeToFit
+            {...(Platform.OS === 'web' ? {} : { adjustsFontSizeToFit: true })}
           >
             {formatMoney(summary.balanceCents)}
           </Text>
@@ -537,7 +553,14 @@ function MetricCard({
         </Text>
         <Text color={color} fontSize={15} fontWeight="900">{symbol}</Text>
       </XStack>
-      <Text color={color} fontSize={18} fontWeight="900" mt={12} numberOfLines={1} adjustsFontSizeToFit>
+      <Text
+        color={color}
+        fontSize={18}
+        fontWeight="900"
+        mt={12}
+        numberOfLines={1}
+        {...(Platform.OS === 'web' ? {} : { adjustsFontSizeToFit: true })}
+      >
         {formatMoney(value)}
       </Text>
     </Card>

@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "start": "npm run dev",
     "dev:api": "npm --prefix backend run dev",
     "dev:mobile": "npm --prefix mobile start",
     "test:api": "npm --prefix backend test",

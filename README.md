@@ -7,18 +7,27 @@ Aplicativo de finanças pessoais com visual graffiti/street art e progressão ga
 - Mobile: React Native, Expo e Tamagui
 - API: Node.js, Express e SQLite (`better-sqlite3`)
 
-## Rodar localmente
+## Rodar no Expo Go
 
-Instale as dependências em `backend` e `mobile` (`npm install` em cada pasta). Em dois terminais, na pasta raiz:
+Instale as dependências uma vez:
 
 ```bash
-npm run dev:api
-npm run dev:mobile
+npm install
+npm install --prefix backend
+npm install --prefix mobile
 ```
 
-A API fica em `http://localhost:3001`; o Expo inicia o app no dispositivo ou simulador.
+Depois, na pasta raiz do projeto, inicie tudo com um comando:
 
-Para testar em um dispositivo físico, configure `EXPO_PUBLIC_API_URL` no ambiente do Expo com o endereço IP local do computador e a porta `3001` (por exemplo, `http://192.168.0.10:3001`). O dispositivo e o computador precisam estar na mesma rede.
+```bash
+npm run dev
+```
+
+Esse comando inicia a API e o Expo Go em modo LAN no mesmo terminal e mantém o terminal interativo para exibir o QR code. Abra o Expo Go no celular e leia o QR code; o computador e o celular devem estar na mesma rede Wi-Fi. Use o terminal integrado do VS Code (não o painel “Saída” ou “Debug Console”). O servidor da API escuta em `0.0.0.0:3001`, e o app usa automaticamente o host LAN anunciado pelo Expo para alcançá-lo. Use `Ctrl+C` para encerrar os dois serviços.
+
+Se o QR code ainda não aparecer, inicie temporariamente apenas o Expo com `npm --prefix mobile start` em um terminal integrado; o comando também imprime a URL LAN para inserção manual no Expo Go.
+
+Se usar o modo tunnel do Expo ou se a API estiver em outro host, copie `mobile/.env.example` para `mobile/.env`, informe o endereço acessível pelo celular em `EXPO_PUBLIC_API_URL` e reinicie o Expo. Exemplo: `http://192.168.0.10:3001`. Permita o tráfego do Node.js na rede privada do Firewall do Windows quando solicitado.
 
 ## Primeiro incremento
 

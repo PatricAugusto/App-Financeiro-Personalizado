@@ -5,6 +5,8 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "backgroundColor": "#11110F",
+    "primaryColor": "#D5FF36",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true
