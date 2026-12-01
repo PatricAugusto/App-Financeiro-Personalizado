@@ -1,6 +1,6 @@
-# Grana na Rua
+# Kane
 
-Aplicativo de finanças pessoais com visual graffiti/street art e progressão gamificada.
+Aplicativo Kane de finanças pessoais com visual graffiti/street art e progressão gamificada.
 
 ## Stack
 

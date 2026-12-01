@@ -24,9 +24,20 @@ export type Summary = {
 
 export type NewTransaction = Omit<Transaction, 'id' | 'createdAt'>;
 
+export type CategoryExpense = {
+  category: string;
+  expenseCents: number;
+};
+
+export type Analytics = {
+  categoryExpenses: CategoryExpense[];
+  previousMonthExpenseCents: number;
+};
+
 export type Dashboard = {
   transactions: Transaction[];
   summary: Summary;
+  analytics: Analytics;
 };
 
 type Totals = {
@@ -36,6 +47,10 @@ type Totals = {
 };
 
 type MonthlyTotals = Pick<Totals, 'incomeCents' | 'expenseCents'>;
+
+type PreviousMonthTotals = {
+  expenseCents: number;
+};
 
 const DATABASE_NAME = 'grana-na-rua.db';
 
@@ -98,8 +113,13 @@ export async function loadDashboard(): Promise<Dashboard> {
   const monthStart = new Date();
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
+  const nextMonthStart = new Date(monthStart);
+  nextMonthStart.setMonth(nextMonthStart.getMonth() + 1);
+  const previousMonthStart = new Date(monthStart);
+  previousMonthStart.setMonth(previousMonthStart.getMonth() - 1);
 
-  const [transactions, totals, monthlyTotals] = await Promise.all([
+  const [transactions, totals, monthlyTotals, categoryExpenses, previousMonthTotals] =
+    await Promise.all([
     database.getAllAsync<Transaction>(`
       SELECT id, title, amount_cents AS amountCents, kind, category, created_at AS createdAt
       FROM transactions
@@ -118,12 +138,29 @@ export async function loadDashboard(): Promise<Dashboard> {
         COALESCE(SUM(CASE WHEN kind = 'income' THEN amount_cents ELSE 0 END), 0) AS incomeCents,
         COALESCE(SUM(CASE WHEN kind = 'expense' THEN amount_cents ELSE 0 END), 0) AS expenseCents
       FROM transactions
-      WHERE created_at >= ?`,
+      WHERE created_at >= ? AND created_at < ?`,
+      monthStart.toISOString(),
+      nextMonthStart.toISOString(),
+    ),
+    database.getAllAsync<CategoryExpense>(
+      `SELECT category, SUM(amount_cents) AS expenseCents
+       FROM transactions
+       WHERE kind = 'expense' AND created_at >= ? AND created_at < ?
+       GROUP BY category
+       ORDER BY expenseCents DESC, category ASC`,
+      monthStart.toISOString(),
+      nextMonthStart.toISOString(),
+    ),
+    database.getFirstAsync<PreviousMonthTotals>(
+      `SELECT COALESCE(SUM(amount_cents), 0) AS expenseCents
+       FROM transactions
+       WHERE kind = 'expense' AND created_at >= ? AND created_at < ?`,
+      previousMonthStart.toISOString(),
       monthStart.toISOString(),
     ),
   ]);
 
-  if (!totals || !monthlyTotals) {
+  if (!totals || !monthlyTotals || !previousMonthTotals) {
     throw new Error('Não foi possível calcular o resumo financeiro local.');
   }
 
@@ -140,6 +177,10 @@ export async function loadDashboard(): Promise<Dashboard> {
       xpIntoLevel: xp % 100,
       xpToNextLevel: 100,
       transactionCount: totals.transactionCount,
+    },
+    analytics: {
+      categoryExpenses,
+      previousMonthExpenseCents: previousMonthTotals.expenseCents,
     },
   };
 }

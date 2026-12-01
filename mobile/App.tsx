@@ -24,6 +24,7 @@ import {
 import {
   createTransaction,
   loadDashboard,
+  type Analytics,
   type Summary,
   type Transaction,
   type TransactionKind,
@@ -90,6 +91,11 @@ function parseAmount(value: string) {
 function AppContent() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [summary, setSummary] = useState<Summary>(emptySummary);
+  const [analytics, setAnalytics] = useState<Analytics>({
+    categoryExpenses: [],
+    previousMonthExpenseCents: 0,
+  });
+  const [activePage, setActivePage] = useState<'home' | 'dashboard'>('home');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -106,6 +112,7 @@ function AppContent() {
         if (active) {
           setTransactions(dashboard.transactions);
           setSummary(dashboard.summary);
+          setAnalytics(dashboard.analytics);
         }
       })
       .catch((loadError: unknown) => {
@@ -158,6 +165,7 @@ function AppContent() {
       const dashboard = await loadDashboard();
       setTransactions(dashboard.transactions);
       setSummary(dashboard.summary);
+      setAnalytics(dashboard.analytics);
     } catch (saveError) {
       setError(
         saveError instanceof Error
@@ -172,14 +180,18 @@ function AppContent() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar style="light" />
-      <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.page}
+        showsVerticalScrollIndicator={false}
+      >
         <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
           <YStack gap={0}>
             <Text color={COLORS.lime} fontSize={12} fontWeight="900" letterSpacing={2}>
-              GRANA
+              FINANÇAS
             </Text>
             <Text color={COLORS.white} fontSize={26} fontWeight="900" letterSpacing={-1.5}>
-              NA RUA<Text color={COLORS.pink}>.</Text>
+              KANE<Text color={COLORS.pink}>.</Text>
             </Text>
           </YStack>
           <View style={styles.levelBadge}>
@@ -189,6 +201,8 @@ function AppContent() {
           </View>
         </XStack>
 
+        {activePage === 'home' ? (
+          <>
         <Card
           backgroundColor={COLORS.lime}
           borderColor={COLORS.lime}
@@ -330,9 +344,49 @@ function AppContent() {
         )}
 
         <Text color="dust" fontSize={10} fontWeight="800" letterSpacing={1.3} text="center" mt={20}>
-          FEITO NA RUA. NO CONTROLE.
+          KANE. NO CONTROLE.
         </Text>
+          </>
+        ) : (
+          <AnalyticsPage
+            analytics={analytics}
+            error={error}
+            loading={loading}
+            onAddTransaction={() => {
+              setError('');
+              setModalVisible(true);
+            }}
+            summary={summary}
+          />
+        )}
       </ScrollView>
+
+      <XStack gap={10} style={styles.navigation}>
+        <Button
+          backgroundColor={activePage === 'home' ? COLORS.lime : COLORS.surface}
+          color={activePage === 'home' ? COLORS.background : COLORS.white}
+          flex={1}
+          fontSize={12}
+          fontWeight="900"
+          h={48}
+          onPress={() => setActivePage('home')}
+          rounded={14}
+        >
+          INÍCIO
+        </Button>
+        <Button
+          backgroundColor={activePage === 'dashboard' ? COLORS.lime : COLORS.surface}
+          color={activePage === 'dashboard' ? COLORS.background : COLORS.white}
+          flex={1}
+          fontSize={12}
+          fontWeight="900"
+          h={48}
+          onPress={() => setActivePage('dashboard')}
+          rounded={14}
+        >
+          DASHBOARD
+        </Button>
+      </XStack>
 
       <Modal
         animationType="slide"
@@ -508,6 +562,196 @@ function MetricCard({
   );
 }
 
+function AnalyticsPage({
+  analytics,
+  error,
+  loading,
+  onAddTransaction,
+  summary,
+}: {
+  analytics: Analytics;
+  error: string;
+  loading: boolean;
+  onAddTransaction: () => void;
+  summary: Summary;
+}) {
+  const monthLabel = new Date()
+    .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+    .toUpperCase();
+  const previousMonthExpenseCents = analytics.previousMonthExpenseCents;
+  const hasPreviousMonthData = previousMonthExpenseCents > 0;
+  const expenseChange = summary.expenseCents - previousMonthExpenseCents;
+  const expenseChangePercent = hasPreviousMonthData
+    ? Math.round((expenseChange / previousMonthExpenseCents) * 100)
+    : 0;
+  const comparisonLabel = !hasPreviousMonthData
+    ? summary.expenseCents > 0
+      ? 'SEM HISTÓRICO PARA COMPARAR'
+      : 'SEM DESPESAS NO PERÍODO'
+    : expenseChange === 0
+      ? 'SEM VARIAÇÃO VS. MÊS ANTERIOR'
+      : `${expenseChange > 0 ? '+' : ''}${expenseChangePercent}% VS. MÊS ANTERIOR`;
+  const comparisonColor = hasPreviousMonthData
+    ? expenseChange > 0
+      ? COLORS.pink
+      : expenseChange < 0
+        ? COLORS.blue
+        : COLORS.muted
+    : COLORS.muted;
+  const incomeUsagePercent = summary.incomeCents > 0
+    ? Math.round((summary.expenseCents / summary.incomeCents) * 100)
+    : null;
+
+  return (
+    <YStack gap={14} mt={20}>
+      <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
+        <YStack gap={4}>
+          <Text color={COLORS.white} fontSize={22} fontWeight="900">
+            DASHBOARD
+          </Text>
+          <Text color={COLORS.muted} fontSize={11} letterSpacing={1}>
+            ANÁLISE DE {monthLabel}
+          </Text>
+        </YStack>
+        <Button
+          backgroundColor={COLORS.pink}
+          color={COLORS.white}
+          fontSize={12}
+          fontWeight="900"
+          h={42}
+          onPress={onAddTransaction}
+          rounded={14}
+        >
+          + NOVO
+        </Button>
+      </XStack>
+
+      {error ? (
+        <Text color={COLORS.pink} fontSize={13}>
+          {error}
+        </Text>
+      ) : null}
+      {loading ? <ActivityIndicator color={HEX.lime} style={styles.loader} /> : null}
+
+      <Card
+        backgroundColor={COLORS.surface}
+        borderColor={COLORS.line}
+        borderWidth={1}
+        p={18}
+        rounded={20}
+      >
+        <Text color={COLORS.muted} fontSize={11} fontWeight="900" letterSpacing={1}>
+          GASTOS NO MÊS
+        </Text>
+        <Text color={COLORS.pink} fontSize={32} fontWeight="900" mt={8}>
+          {formatMoney(summary.expenseCents)}
+        </Text>
+        <Text color={comparisonColor} fontSize={11} fontWeight="800" mt={8}>
+          {comparisonLabel}
+        </Text>
+        {hasPreviousMonthData ? (
+          <Text color={COLORS.muted} fontSize={11} mt={4}>
+            Mês anterior: {formatMoney(previousMonthExpenseCents)}
+          </Text>
+        ) : null}
+      </Card>
+
+      <XStack gap={10} style={{ flexDirection: 'row' }}>
+        <MetricCard
+          label="ENTRADAS NO MÊS"
+          value={summary.incomeCents}
+          color={COLORS.blue}
+          symbol="↗"
+        />
+        <MetricCard
+          label="SAÍDAS NO MÊS"
+          value={summary.expenseCents}
+          color={COLORS.pink}
+          symbol="↙"
+        />
+      </XStack>
+
+      <Card
+        backgroundColor={COLORS.surface}
+        borderColor={COLORS.line}
+        borderWidth={1}
+        p={16}
+        rounded={20}
+      >
+        <Text color={COLORS.white} fontSize={15} fontWeight="900">
+          GASTOS POR CATEGORIA
+        </Text>
+        {analytics.categoryExpenses.length === 0 && !loading ? (
+          <Text color={COLORS.muted} fontSize={13} mt={12}>
+            Seus gastos por categoria aparecerão aqui.
+          </Text>
+        ) : (
+          <YStack gap={14} mt={14}>
+            {analytics.categoryExpenses.map((category, index) => {
+              const percentage = summary.expenseCents > 0
+                ? Math.round((category.expenseCents / summary.expenseCents) * 100)
+                : 0;
+              const barColor = index % 2 === 0 ? HEX.pink : HEX.orange;
+
+              return (
+                <YStack key={category.category} gap={7}>
+                  <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
+                    <Text color={COLORS.white} fontSize={12} fontWeight="800">
+                      {category.category}
+                    </Text>
+                    <Text color={COLORS.muted} fontSize={11}>
+                      {formatMoney(category.expenseCents)} · {percentage}%
+                    </Text>
+                  </XStack>
+                  <View style={styles.categoryBarTrack}>
+                    <View
+                      style={[
+                        styles.categoryBarFill,
+                        { width: `${percentage}%`, backgroundColor: barColor },
+                      ]}
+                    />
+                  </View>
+                </YStack>
+              );
+            })}
+          </YStack>
+        )}
+      </Card>
+
+      <Card
+        backgroundColor={COLORS.surface}
+        borderColor={COLORS.line}
+        borderWidth={1}
+        p={16}
+        rounded={20}
+      >
+        <Text color={COLORS.white} fontSize={15} fontWeight="900">
+          USO DAS ENTRADAS
+        </Text>
+        {incomeUsagePercent === null ? (
+          <Text color={COLORS.muted} fontSize={13} mt={8}>
+            Registre uma entrada para acompanhar quanto da renda foi utilizada.
+          </Text>
+        ) : (
+          <>
+            <Progress
+              value={Math.min(incomeUsagePercent, 100)}
+              max={100}
+              backgroundColor={COLORS.line}
+              style={{ height: 9, marginTop: 12 }}
+            >
+              <Progress.Indicator backgroundColor={COLORS.blue} />
+            </Progress>
+            <Text color={COLORS.muted} fontSize={11} mt={8}>
+              {incomeUsagePercent}% das entradas do mês foram usadas.
+            </Text>
+          </>
+        )}
+      </Card>
+    </YStack>
+  );
+}
+
 function TransactionRow({ transaction }: { transaction: Transaction }) {
   const isIncome = transaction.kind === 'income';
   const color = isIncome ? COLORS.blue : COLORS.pink;
@@ -590,6 +834,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: HEX.background,
   },
+  navigation: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#34342D',
+    backgroundColor: HEX.background,
+  },
   page: {
     paddingHorizontal: 20,
     paddingTop: 16,
@@ -619,5 +871,15 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  categoryBarTrack: {
+    height: 8,
+    borderRadius: 99,
+    backgroundColor: '#34342D',
+    overflow: 'hidden',
+  },
+  categoryBarFill: {
+    height: '100%',
+    borderRadius: 99,
   },
 });
