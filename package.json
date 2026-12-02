@@ -5,10 +5,8 @@
   "scripts": {
     "dev": "npm --prefix mobile start",
     "start": "npm run dev",
-    "dev:api": "npm --prefix backend run dev",
     "dev:mobile": "npm --prefix mobile start",
     "build:apk": "npm --prefix mobile run build:apk",
-    "test:api": "npm --prefix backend test",
     "typecheck:mobile": "npm --prefix mobile run typecheck",
     "lint:mobile": "npm --prefix mobile run lint"
   }

@@ -5,7 +5,6 @@ Aplicativo Kane de finanças pessoais com visual graffiti/street art e progress�
 ## Stack
 
 - Mobile: React Native, Expo, Tamagui e SQLite local (`expo-sqlite`)
-- Backend opcional: Node.js, Express e SQLite (`better-sqlite3`)
 
 ## Rodar no Expo Go
 
@@ -21,11 +20,9 @@ Na raiz do projeto, inicie o app com um comando:
 npm run dev
 ```
 
-O app grava lançamentos no SQLite do próprio dispositivo, então consultar e registrar dados não depende de internet nem da API. Os dados permanecem após fechar e reabrir o app, mas ficam somente nesse dispositivo e são apagados se os dados do app forem removidos ou ele for desinstalado.
+O app grava lançamentos no SQLite do próprio dispositivo, então consultar e registrar dados não depende de internet. Os dados permanecem após fechar e reabrir o app, mas ficam somente nesse dispositivo e são apagados se os dados do app forem removidos ou ele for desinstalado.
 
 Abra o Expo Go no celular e leia o QR code exibido no terminal integrado do VS Code. O computador e o celular devem estar na mesma rede Wi-Fi. Use `Ctrl+C` para encerrar o Expo.
-
-O backend continua disponível para desenvolvimento independente, mas o app local não o utiliza. Para iniciá-lo, instale as dependências em `backend` e execute `npm run dev:api`.
 
 ## Primeiro incremento
 
