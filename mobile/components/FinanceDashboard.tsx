@@ -2,7 +2,7 @@ import { ActivityIndicator, Platform, View } from 'react-native';
 import { Button, Card, Progress, Text, XStack, YStack } from 'tamagui';
 import type { Analytics, CategoryBudget, Summary } from '../financeDatabase';
 import { monthKey } from '../financeDate';
-import { formatMoney } from '../financeFormat';
+import { formatFinancialValue } from '../financeFormat';
 import { COLORS, HEX } from '../theme';
 import { CategoryBudgetList } from './CategoryBudgetList';
 import { MetricCard } from './MetricCard';
@@ -10,6 +10,7 @@ import { MetricCard } from './MetricCard';
 export function FinanceDashboard({
   analytics,
   summary,
+  showFinancialValues,
   budgets,
   selectedMonth,
   error,
@@ -23,6 +24,7 @@ export function FinanceDashboard({
 }: {
   analytics: Analytics;
   summary: Summary;
+  showFinancialValues: boolean;
   budgets: CategoryBudget[];
   selectedMonth: Date;
   error: string;
@@ -137,14 +139,14 @@ export function FinanceDashboard({
           DESPESAS DO MÊS
         </Text>
         <Text color={COLORS.pink} fontSize={32} fontWeight="900" mt={8}>
-          {formatMoney(summary.expenseCents)}
+          {formatFinancialValue(summary.expenseCents, showFinancialValues)}
         </Text>
         <Text color={comparisonColor} fontSize={11} fontWeight="800" mt={8}>
           {comparisonLabel}
         </Text>
         {hasPreviousMonthExpenses ? (
           <Text color={COLORS.muted} fontSize={11} mt={4}>
-            Mês anterior: {formatMoney(previousMonthExpenseCents)}
+            Mês anterior: {formatFinancialValue(previousMonthExpenseCents, showFinancialValues)}
           </Text>
         ) : null}
       </Card>
@@ -153,12 +155,14 @@ export function FinanceDashboard({
         <MetricCard
           label="RECEITAS DO MÊS"
           value={summary.incomeCents}
+          showFinancialValues={showFinancialValues}
           color="blue"
           symbol="↗"
         />
         <MetricCard
           label="DESPESAS DO MÊS"
           value={summary.expenseCents}
+          showFinancialValues={showFinancialValues}
           color="pink"
           symbol="↙"
         />
@@ -166,6 +170,7 @@ export function FinanceDashboard({
 
       <CategoryBudgetList
         budgets={budgets}
+        showFinancialValues={showFinancialValues}
         month={monthKey(selectedMonth)}
         canRequestNotifications={Platform.OS !== 'web' && isCurrentMonth}
         notificationsEnabled={notificationsEnabled}
@@ -202,7 +207,7 @@ export function FinanceDashboard({
                       {category.icon} {category.category}
                     </Text>
                     <Text color={COLORS.muted} fontSize={11}>
-                      {formatMoney(category.expenseCents)} · {percentage}%
+                      {formatFinancialValue(category.expenseCents, showFinancialValues)} · {percentage}%
                     </Text>
                   </XStack>
                   <View style={styles.categoryBarTrack}>

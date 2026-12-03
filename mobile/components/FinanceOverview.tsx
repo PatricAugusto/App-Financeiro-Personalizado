@@ -6,7 +6,7 @@ import type {
   Transaction,
   TransactionFilters as TransactionFilterValues,
 } from '../financeDatabase';
-import { formatMoney } from '../financeFormat';
+import { formatFinancialValue } from '../financeFormat';
 import { COLORS } from '../theme';
 import { MetricCard } from './MetricCard';
 import { TransactionRow } from './TransactionRow';
@@ -14,6 +14,7 @@ import { TransactionFilters } from './TransactionFilters';
 
 export function FinanceOverview({
   summary,
+  showFinancialValues,
   transactions,
   categories,
   activeFilters,
@@ -25,6 +26,7 @@ export function FinanceOverview({
   onApplyFilters,
 }: {
   summary: Summary;
+  showFinancialValues: boolean;
   transactions: Transaction[];
   categories: Category[];
   activeFilters: TransactionFilterValues;
@@ -53,7 +55,7 @@ export function FinanceOverview({
           <Text color={COLORS.background} fontSize={22}>✳</Text>
         </XStack>
         <Text color={COLORS.background} fontSize={34} fontWeight="900" letterSpacing={-1.8} mt={12}>
-          {formatMoney(summary.balanceCents)}
+          {formatFinancialValue(summary.balanceCents, showFinancialValues)}
         </Text>
         <Text color={COLORS.background} fontSize={12} fontWeight="700" mt={16}>
           RECEITAS MENOS DESPESAS
@@ -98,12 +100,14 @@ export function FinanceOverview({
         <MetricCard
           label="RECEITAS DO MÊS"
           value={summary.incomeCents}
+          showFinancialValues={showFinancialValues}
           color="blue"
           symbol="↗"
         />
         <MetricCard
           label="DESPESAS DO MÊS"
           value={summary.expenseCents}
+          showFinancialValues={showFinancialValues}
           color="pink"
           symbol="↙"
         />
@@ -174,6 +178,7 @@ export function FinanceOverview({
                 onDelete={() => onDeleteTransaction(transaction)}
                 onEdit={() => onEditTransaction(transaction)}
                 transaction={transaction}
+                showFinancialValues={showFinancialValues}
                 categoryIcon={category?.icon}
                 categoryColor={category?.color}
               />

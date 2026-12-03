@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Button, Card, Input, Text, XStack, YStack } from 'tamagui';
 import type { CategoryBudget } from '../financeDatabase';
-import { formatMoney, parseAmount } from '../financeFormat';
+import { formatFinancialValue, parseAmount } from '../financeFormat';
 import { COLORS, HEX } from '../theme';
 
 export function CategoryBudgetList({
   budgets,
+  showFinancialValues,
   month,
   canRequestNotifications,
   notificationsEnabled,
@@ -14,6 +15,7 @@ export function CategoryBudgetList({
   onEnableNotifications,
 }: {
   budgets: CategoryBudget[];
+  showFinancialValues: boolean;
   month: string;
   canRequestNotifications: boolean;
   notificationsEnabled: boolean;
@@ -78,6 +80,7 @@ export function CategoryBudgetList({
           <BudgetRow
             key={budget.categoryId}
             budget={budget}
+            showFinancialValues={showFinancialValues}
             month={month}
             onSave={onSave}
             onEnableNotifications={onEnableNotifications}
@@ -91,12 +94,14 @@ export function CategoryBudgetList({
 
 function BudgetRow({
   budget,
+  showFinancialValues,
   month,
   onSave,
   onEnableNotifications,
   canRequestNotifications,
 }: {
   budget: CategoryBudget;
+  showFinancialValues: boolean;
   month: string;
   onSave: (
     categoryId: number,
@@ -177,7 +182,9 @@ function BudgetRow({
           {budget.category}
         </Text>
         <Text color={COLORS.muted} fontSize={10} fontWeight="800">
-          {budget.amountCents === null ? 'SEM LIMITE' : formatMoney(budget.amountCents)}
+          {budget.amountCents === null
+            ? 'SEM LIMITE'
+            : formatFinancialValue(budget.amountCents, showFinancialValues)}
         </Text>
       </XStack>
 
@@ -193,11 +200,15 @@ function BudgetRow({
           </View>
           <Text color={barColor} fontSize={11} fontWeight="800">
             {percentage !== null && percentage >= 100
-              ? `Limite atingido: ${formatMoney(budget.spentCents)} de ${formatMoney(budget.amountCents)}`
+              ? `Limite atingido: ${formatFinancialValue(
+                budget.spentCents,
+                showFinancialValues,
+              )} de ${formatFinancialValue(budget.amountCents, showFinancialValues)}`
               : percentage !== null && percentage >= 80
                 ? `Atenção: ${percentage}% do limite já utilizado`
-                : `${formatMoney(budget.spentCents)} utilizados · ${formatMoney(
+                : `${formatFinancialValue(budget.spentCents, showFinancialValues)} utilizados · ${formatFinancialValue(
                   Math.max(budget.amountCents - budget.spentCents, 0),
+                  showFinancialValues,
                 )} restantes`}
           </Text>
         </>

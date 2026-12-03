@@ -151,6 +151,7 @@ function AppContent() {
   const [selectedMonth, setSelectedMonth] = useState(() => monthStart(new Date()));
   const [activeFilters, setActiveFilters] = useState<TransactionFilters>({});
   const [activePage, setActivePage] = useState<Page>('overview');
+  const [showFinancialValues, setShowFinancialValues] = useState(true);
   const [formVisible, setFormVisible] = useState(false);
   const [transactionToEdit, setTransactionToEdit] = useState<Transaction | null>(null);
   const [transactionToDelete, setTransactionToDelete] = useState<Transaction | null>(null);
@@ -402,9 +403,26 @@ function AppContent() {
                 FINANÇAS NO SEU RITMO
               </Text>
             </YStack>
-            <Text color={COLORS.lime} fontSize={11} fontWeight="900">
-              FAIXA {dashboard.summary.level}
-            </Text>
+            <XStack items="center" gap={12} style={{ flexDirection: 'row' }}>
+              <Text color={COLORS.lime} fontSize={11} fontWeight="900">
+                FAIXA {dashboard.summary.level}
+              </Text>
+              <Button
+                accessibilityLabel={
+                  showFinancialValues ? 'Ocultar valores financeiros' : 'Mostrar valores financeiros'
+                }
+                backgroundColor={COLORS.surface}
+                color={COLORS.white}
+                fontSize={10}
+                fontWeight="900"
+                h={36}
+                onPress={() => setShowFinancialValues((visible) => !visible)}
+                px={10}
+                rounded={10}
+              >
+                {showFinancialValues ? 'OCULTAR' : 'MOSTRAR'}
+              </Button>
+            </XStack>
           </XStack>
 
           <XStack gap={6} px={16} pb={12} style={{ flexDirection: 'row' }}>
@@ -432,6 +450,7 @@ function AppContent() {
             {activePage === 'overview' ? (
               <FinanceOverview
                 summary={dashboard.summary}
+                showFinancialValues={showFinancialValues}
                 transactions={transactions}
                 categories={categories}
                 activeFilters={activeFilters}
@@ -449,6 +468,7 @@ function AppContent() {
               <FinanceDashboard
                 analytics={dashboard.analytics}
                 summary={dashboard.summary}
+                showFinancialValues={showFinancialValues}
                 budgets={budgets}
                 selectedMonth={selectedMonth}
                 error={error}

@@ -1,19 +1,21 @@
 import { View } from 'react-native';
 import { Button, Text, XStack, YStack } from 'tamagui';
 import type { Transaction } from '../financeDatabase';
-import { formatMoney } from '../financeFormat';
+import { formatFinancialValue } from '../financeFormat';
 import { COLORS, HEX } from '../theme';
 
 export function TransactionRow({
   onDelete,
   onEdit,
   transaction,
+  showFinancialValues,
   categoryIcon,
   categoryColor,
 }: {
   onDelete: () => void;
   onEdit: () => void;
   transaction: Transaction;
+  showFinancialValues: boolean;
   categoryIcon?: string;
   categoryColor?: string;
 }) {
@@ -49,7 +51,7 @@ export function TransactionRow({
           </Text>
         </YStack>
         <Text color={color} fontSize={14} fontWeight="900" numberOfLines={1}>
-          {isIncome ? '+' : '−'} {formatMoney(transaction.amountCents)}
+          {isIncome ? '+' : '−'} {formatFinancialValue(transaction.amountCents, showFinancialValues)}
         </Text>
       </XStack>
       <XStack gap={8} justify="flex-end" style={{ flexDirection: 'row' }}>
