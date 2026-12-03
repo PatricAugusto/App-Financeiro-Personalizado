@@ -5,6 +5,12 @@
     "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "imageWidth": 220,
+      "resizeMode": "contain",
+      "backgroundColor": "#11110F"
+    },
     "backgroundColor": "#11110F",
     "primaryColor": "#D5FF36",
     "userInterfaceStyle": "dark",
@@ -15,7 +21,7 @@
       "package": "com.kane.finance",
       "versionCode": 2,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#11110F",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

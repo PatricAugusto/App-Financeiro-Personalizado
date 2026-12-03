@@ -31,7 +31,7 @@ Abra o Expo Go no celular e leia o QR code exibido no terminal integrado do VS C
 - Exclusão de lançamentos com confirmação.
 - Persistência local no SQLite do app.
 - Pontuação de 10 pontos por lançamento, com faixas de progresso a cada 100 pontos.
-- Tela de abertura vetorial com identidade visual Kane.
+- Ícone Kane para dispositivos móveis e tela de abertura animada com a identidade visual do app.
 
 A interface fica separada em componentes por responsabilidade, com tema e formatação financeira compartilhados.
 O acesso ao SQLite também é separado entre conexão, lançamentos e cálculo do resumo.
@@ -47,4 +47,4 @@ npx eas-cli@latest whoami
 npm run build:apk
 ```
 
-O build usa a identidade atual do Kane (`com.kane.finance`, versão `1.0.0`). Para uma primeira compilação EAS, vincule o app a um projeto EAS existente ou crie um novo, executando `npx eas-cli@latest init` dentro de `mobile`. Não reutilize o projeto EAS nem os identificadores de outro aplicativo.
+O build usa a identidade atual do Kane (`com.kane.finance`, versão `1.1.0`). Para uma primeira compilação EAS, vincule o app a um projeto EAS existente ou crie um novo, executando `npx eas-cli@latest init` dentro de `mobile`. Não reutilize o projeto EAS nem os identificadores de outro aplicativo.

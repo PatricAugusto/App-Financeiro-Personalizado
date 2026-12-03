@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Platform,
   ScrollView,
@@ -158,6 +158,7 @@ function AppContent() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [initialLoading, setInitialLoading] = useState(true);
+  const [startupAnimationFinished, setStartupAnimationFinished] = useState(false);
   const [dataLoading, setDataLoading] = useState(false);
   const [filtering, setFiltering] = useState(false);
   const [error, setError] = useState('');
@@ -379,8 +380,12 @@ function AppContent() {
     }
   }
 
-  if (initialLoading) {
-    return <StartupScreen />;
+  const finishStartupAnimation = useCallback(() => {
+    setStartupAnimationFinished(true);
+  }, []);
+
+  if (initialLoading || !startupAnimationFinished) {
+    return <StartupScreen onAnimationComplete={finishStartupAnimation} />;
   }
 
   return (
