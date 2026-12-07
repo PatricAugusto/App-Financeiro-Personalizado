@@ -2,7 +2,7 @@
   "expo": {
     "name": "Loot",
     "slug": "kane",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "splash": {
@@ -19,7 +19,7 @@
     },
     "android": {
       "package": "com.kane.finance",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#14201C",
         "foregroundImage": "./assets/android-icon-foreground.png",

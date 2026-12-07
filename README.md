@@ -1,6 +1,6 @@
-# Kane
+# Loot
 
-Aplicativo Kane de finanças pessoais com visual graffiti/street art e progressão gamificada.
+Aplicativo Loot de finanças pessoais com ambientação de RPG e progressão gamificada.
 
 ## Stack
 
@@ -20,7 +20,7 @@ Na raiz do projeto, inicie o app com um comando:
 npm run dev
 ```
 
-O app grava lançamentos no SQLite do próprio dispositivo, então consultar e registrar dados não depende de internet. Os dados permanecem após fechar e reabrir o app, mas ficam somente nesse dispositivo e são apagados se os dados do app forem removidos ou ele for desinstalado.
+O app grava lançamentos no SQLite do próprio dispositivo, então consultar e registrar dados não depende de internet. Os dados permanecem após fechar e reabrir o app, mas ficam somente nesse dispositivo e são apagados se os dados do app forem removidos ou ele for desinstalado. O armazenamento do Expo Go é separado do APK; para atualizar uma instalação APK sem perder dados, instale o novo APK por cima do anterior, sem desinstalar.
 
 Abra o Expo Go no celular e leia o QR code exibido no terminal integrado do VS Code. O computador e o celular devem estar na mesma rede Wi-Fi. Use `Ctrl+C` para encerrar o Expo.
 
@@ -31,20 +31,22 @@ Abra o Expo Go no celular e leia o QR code exibido no terminal integrado do VS C
 - Exclusão de lançamentos com confirmação.
 - Persistência local no SQLite do app.
 - Pontuação de 10 pontos por lançamento, com faixas de progresso a cada 100 pontos.
-- Ícone Kane para dispositivos móveis e tela de abertura animada com a identidade visual do app.
+- Emblema Loot para dispositivos móveis e tela de abertura animada com a identidade visual do app.
 
 A interface fica separada em componentes por responsabilidade, com tema e formatação financeira compartilhados.
 O acesso ao SQLite também é separado entre conexão, lançamentos e cálculo do resumo.
 
-O banco `grana-na-rua.db` é criado automaticamente no armazenamento privado do app.
+O banco `grana-na-rua.db` é criado automaticamente no armazenamento privado do app. Atualize o APK existente instalando o novo por cima; não desinstale o app nem limpe os dados. O package Android continua `com.kane.finance`, então a atualização mantém acesso ao banco local existente.
 
 ## Gerar APK Android
 
-O perfil EAS `preview` gera um APK Android para instalação direta e testes. Na raiz do projeto, confira o login Expo e inicie a compilação:
+O perfil EAS `preview` gera um APK Android para instalação direta e testes. O app usa o nome Loot, mas mantém o package Android `com.kane.finance`, o projeto EAS já vinculado e o banco local para permitir atualização por cima da instalação existente. A versão atual é `1.1.1` (`versionCode` `3`).
+
+Na raiz do projeto, confira o login Expo e inicie a compilação:
 
 ```powershell
 npx eas-cli@latest whoami
 npm run build:apk
 ```
 
-O build usa a identidade atual do Kane (`com.kane.finance`, versão `1.1.0`). Para uma primeira compilação EAS, vincule o app a um projeto EAS existente ou crie um novo, executando `npx eas-cli@latest init` dentro de `mobile`. Não reutilize o projeto EAS nem os identificadores de outro aplicativo.
+O projeto EAS já está vinculado em `mobile/app.json`; não execute `eas init` nem troque o `projectId`. Para atualizar o app instalado, a APK precisa ser assinada com a mesma chave EAS usada anteriormente. Instale o novo arquivo APK por cima da versão existente. Não desinstale o app antes da atualização, pois o Android apaga o banco privado ao desinstalar.
