@@ -55,12 +55,12 @@ export function CategoryManager({
           CATEGORIAS
         </Text>
         <Text color={COLORS.muted} fontSize={12}>
-          Organize seus lançamentos com ícones e cores.
+          Organize os registros da sua jornada por categoria.
         </Text>
       </YStack>
 
       <Button
-        backgroundColor={COLORS.pink}
+        backgroundColor={COLORS.orange}
         color={COLORS.white}
         fontWeight="900"
         h={46}

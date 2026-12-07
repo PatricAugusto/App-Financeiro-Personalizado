@@ -150,7 +150,7 @@ export function CategoryEditorModal({
 
           {error ? <Text color={COLORS.pink} fontSize={13}>{error}</Text> : null}
           <Button
-            backgroundColor={COLORS.lime}
+            backgroundColor={COLORS.orange}
             color={COLORS.background}
             disabled={saving}
             fontSize={13}
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.68)',
+    backgroundColor: 'rgba(20,32,28,0.88)',
   },
   backdropPressable: {
     flex: 1,

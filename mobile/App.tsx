@@ -5,7 +5,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
   Button,
   TamaguiProvider,
@@ -47,6 +47,7 @@ import { CategoryManager } from './components/CategoryManager';
 import { DeleteConfirmationModal } from './components/DeleteConfirmationModal';
 import { FinanceDashboard } from './components/FinanceDashboard';
 import { FinanceOverview } from './components/FinanceOverview';
+import { LootMark } from './components/LootMark';
 import { StartupScreen } from './components/StartupScreen';
 import { TransactionFormModal } from './components/TransactionFormModal';
 import { COLORS, HEX } from './theme';
@@ -400,17 +401,20 @@ function AppContent() {
             py={14}
             style={{ flexDirection: 'row' }}
           >
-            <YStack gap={2}>
-              <Text color={COLORS.white} fontSize={27} fontWeight="900" letterSpacing={-1.5}>
-                KANE<Text color={COLORS.pink}>.</Text>
-              </Text>
-              <Text color={COLORS.muted} fontSize={9} fontWeight="800" letterSpacing={1.4}>
-                FINANÇAS NO SEU RITMO
-              </Text>
-            </YStack>
+            <XStack items="center" gap={8} style={{ flexDirection: 'row' }}>
+              <LootMark size={40} />
+              <YStack gap={2}>
+                <Text color={COLORS.white} fontSize={27} fontWeight="900" letterSpacing={-1.5}>
+                  LOOT<Text color={COLORS.gold}> ✦</Text>
+                </Text>
+                <Text color={COLORS.muted} fontSize={9} fontWeight="800" letterSpacing={1.4}>
+                  SUA JORNADA FINANCEIRA
+                </Text>
+              </YStack>
+            </XStack>
             <XStack items="center" gap={12} style={{ flexDirection: 'row' }}>
               <Text color={COLORS.lime} fontSize={11} fontWeight="900">
-                FAIXA {dashboard.summary.level}
+                NÍVEL {dashboard.summary.level}
               </Text>
               <Button
                 accessibilityLabel={
@@ -432,12 +436,12 @@ function AppContent() {
 
           <XStack gap={6} px={16} pb={12} style={{ flexDirection: 'row' }}>
             <PageButton
-              label="INÍCIO"
+              label="JORNADA"
               selected={activePage === 'overview'}
               onPress={() => setActivePage('overview')}
             />
             <PageButton
-              label="RESUMO"
+              label="CRÔNICAS"
               selected={activePage === 'dashboard'}
               onPress={() => setActivePage('dashboard')}
             />
@@ -562,7 +566,11 @@ function PageButton({
 }
 
 export default function App() {
-  return <AppContent />;
+  return (
+    <SafeAreaProvider>
+      <AppContent />
+    </SafeAreaProvider>
+  );
 }
 
 const styles = StyleSheet.create({

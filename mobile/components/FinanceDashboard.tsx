@@ -76,7 +76,7 @@ export function FinanceDashboard({
       <YStack gap={12}>
         <YStack gap={4}>
           <Text color={COLORS.white} fontSize={22} fontWeight="900">
-            RESUMO FINANCEIRO
+            CRÔNICAS DO REINO
           </Text>
           <XStack items="center" gap={8} style={{ flexDirection: 'row' }}>
             <Button
@@ -109,7 +109,7 @@ export function FinanceDashboard({
           </XStack>
         </YStack>
         <Button
-          backgroundColor={COLORS.pink}
+          backgroundColor={COLORS.orange}
           color={COLORS.white}
           fontSize={12}
           fontWeight="900"
@@ -118,7 +118,7 @@ export function FinanceDashboard({
           rounded={14}
           w="100%"
         >
-          + NOVO LANÇAMENTO
+          + REGISTRAR MOVIMENTAÇÃO
         </Button>
       </YStack>
 
@@ -136,7 +136,7 @@ export function FinanceDashboard({
         rounded={20}
       >
         <Text color={COLORS.muted} fontSize={11} fontWeight="900" letterSpacing={1}>
-          DESPESAS DO MÊS
+          OURO GASTO NESTE MÊS
         </Text>
         <Text color={COLORS.pink} fontSize={32} fontWeight="900" mt={8}>
           {formatFinancialValue(summary.expenseCents, showFinancialValues)}
@@ -153,14 +153,14 @@ export function FinanceDashboard({
 
       <XStack gap={10} style={{ flexDirection: 'row' }}>
         <MetricCard
-          label="RECEITAS DO MÊS"
+          label="OURO RECEBIDO ESTE MÊS"
           value={summary.incomeCents}
           showFinancialValues={showFinancialValues}
           color="blue"
           symbol="↗"
         />
         <MetricCard
-          label="DESPESAS DO MÊS"
+          label="OURO GASTO ESTE MÊS"
           value={summary.expenseCents}
           showFinancialValues={showFinancialValues}
           color="pink"
@@ -186,11 +186,11 @@ export function FinanceDashboard({
         rounded={20}
       >
         <Text color={COLORS.white} fontSize={15} fontWeight="900">
-          DESPESAS POR CATEGORIA
+          PARA ONDE FOI O OURO
         </Text>
         {analytics.categoryExpenses.length === 0 ? (
           <Text color={COLORS.muted} fontSize={13} mt={12}>
-            Registre despesas para ver como seus gastos se distribuem.
+            Registre gastos para descobrir para onde seu ouro está indo.
           </Text>
         ) : (
           <YStack gap={14} mt={14}>
@@ -233,11 +233,11 @@ export function FinanceDashboard({
         rounded={20}
       >
         <Text color={COLORS.white} fontSize={15} fontWeight="900">
-          RECEITAS E DESPESAS
+          ENTRADAS E SAÍDAS DO TESOURO
         </Text>
         {expenseToIncomePercent === null ? (
           <Text color={COLORS.muted} fontSize={13} mt={8}>
-            Registre receitas para comparar com as despesas do mês.
+            Registre entradas de ouro para comparar com os gastos do mês.
           </Text>
         ) : (
           <>
@@ -250,7 +250,7 @@ export function FinanceDashboard({
               <Progress.Indicator backgroundColor={COLORS.blue} />
             </Progress>
             <Text color={COLORS.muted} fontSize={11} mt={8}>
-              {expenseToIncomePercent}% das receitas deste mês correspondem a despesas.
+              {expenseToIncomePercent}% do ouro recebido neste mês corresponde a gastos.
             </Text>
           </>
         )}
@@ -263,7 +263,7 @@ const styles = {
   categoryBarTrack: {
     height: 8,
     borderRadius: 99,
-    backgroundColor: '#34342D',
+    backgroundColor: HEX.moss,
     overflow: 'hidden' as const,
   },
   categoryBarFill: {

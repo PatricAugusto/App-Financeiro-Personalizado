@@ -40,8 +40,8 @@ export function FinanceOverview({
   return (
     <>
       <Card
-        backgroundColor={COLORS.lime}
-        borderColor={COLORS.lime}
+        backgroundColor={COLORS.gold}
+        borderColor={COLORS.gold}
         rounded={26}
         borderWidth={1}
         p={20}
@@ -50,7 +50,7 @@ export function FinanceOverview({
       >
         <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
           <Text color={COLORS.background} fontSize={11} fontWeight="900" letterSpacing={1.5}>
-            SALDO ATUAL
+            TESOURO ATUAL
           </Text>
           <Text color={COLORS.background} fontSize={22}>✳</Text>
         </XStack>
@@ -58,7 +58,7 @@ export function FinanceOverview({
           {formatFinancialValue(summary.balanceCents, showFinancialValues)}
         </Text>
         <Text color={COLORS.background} fontSize={12} fontWeight="700" mt={16}>
-          RECEITAS MENOS DESPESAS
+          OURO RECEBIDO MENOS OURO GASTO
         </Text>
       </Card>
 
@@ -73,14 +73,14 @@ export function FinanceOverview({
         <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
           <YStack>
             <Text color={COLORS.white} fontSize={15} fontWeight="900">
-              SEU PROGRESSO
+              SUA JORNADA
             </Text>
             <Text color={COLORS.muted} fontSize={12} mt={4}>
-              10 pontos por lançamento
+              10 XP por registro
             </Text>
           </YStack>
-          <Text color={COLORS.orange} fontSize={20} fontWeight="900">
-            {summary.xp} PTS
+          <Text color={COLORS.gold} fontSize={20} fontWeight="900">
+            {summary.xp} XP
           </Text>
         </XStack>
         <Progress
@@ -89,23 +89,23 @@ export function FinanceOverview({
           backgroundColor={COLORS.line}
           style={{ height: 9, marginTop: 12 }}
         >
-          <Progress.Indicator backgroundColor={COLORS.pink} />
+          <Progress.Indicator backgroundColor={COLORS.lime} />
         </Progress>
         <Text color={COLORS.muted} fontSize={11} mt={8}>
-          {summary.xpToNextLevel - summary.xpIntoLevel} pontos até a próxima faixa
+          {summary.xpToNextLevel - summary.xpIntoLevel} XP até o próximo nível
         </Text>
       </Card>
 
       <XStack gap={12} mt={16} style={{ flexDirection: 'row' }}>
         <MetricCard
-          label="RECEITAS DO MÊS"
+          label="OURO RECEBIDO ESTE MÊS"
           value={summary.incomeCents}
           showFinancialValues={showFinancialValues}
           color="blue"
           symbol="↗"
         />
         <MetricCard
-          label="DESPESAS DO MÊS"
+          label="OURO GASTO ESTE MÊS"
           value={summary.expenseCents}
           showFinancialValues={showFinancialValues}
           color="pink"
@@ -116,14 +116,14 @@ export function FinanceOverview({
       <YStack gap={12} mt={24} mb={12}>
         <YStack gap={0}>
           <Text color={COLORS.white} fontSize={20} fontWeight="900" letterSpacing={-0.6}>
-            ÚLTIMOS LANÇAMENTOS
+            REGISTROS DA JORNADA
           </Text>
           <Text color={COLORS.muted} fontSize={11} letterSpacing={1}>
-            ACOMPANHE SUAS MOVIMENTAÇÕES
+            ACOMPANHE O FLUXO DO SEU OURO
           </Text>
         </YStack>
         <Button
-          backgroundColor={COLORS.pink}
+          backgroundColor={COLORS.orange}
           rounded={14}
           color={COLORS.white}
           fontSize={13}
@@ -132,7 +132,7 @@ export function FinanceOverview({
           onPress={onAddTransaction}
           w="100%"
         >
-          + NOVO LANÇAMENTO
+          + REGISTRAR MOVIMENTAÇÃO
         </Button>
       </YStack>
 
@@ -159,13 +159,13 @@ export function FinanceOverview({
         >
           <Text color={COLORS.white} fontSize={15} fontWeight="800">
             {hasActiveFilters(activeFilters)
-              ? 'Nenhum lançamento encontrado'
-              : 'Nenhum lançamento por enquanto'}
+              ? 'Nenhum registro encontrado'
+              : 'Sua jornada começa aqui'}
           </Text>
           <Text color={COLORS.muted} fontSize={13} mt={8}>
             {hasActiveFilters(activeFilters)
-              ? 'Ajuste os filtros e tente novamente.'
-              : 'Adicione uma receita ou despesa para começar a acompanhar suas finanças.'}
+              ? 'Ajuste os filtros da busca e tente novamente.'
+              : 'Registre uma entrada ou saída de ouro para acompanhar seu tesouro.'}
           </Text>
         </Card>
       ) : (
@@ -188,7 +188,7 @@ export function FinanceOverview({
       )}
 
       <Text color="dust" fontSize={10} fontWeight="800" letterSpacing={1.3} text="center" mt={20}>
-        KANE · FINANÇAS NO SEU RITMO
+        LOOT · SUA JORNADA FINANCEIRA
       </Text>
     </>
   );

@@ -61,7 +61,7 @@ export async function getDatabase() {
             `INSERT OR IGNORE INTO categories (name, icon, color) VALUES (?, ?, ?)`,
             category.name,
             '📌',
-            '#FF4FA3',
+            '#B8343E',
           );
         }
 

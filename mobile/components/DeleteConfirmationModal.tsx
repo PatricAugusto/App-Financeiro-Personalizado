@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 20,
-    backgroundColor: 'rgba(0,0,0,0.68)',
+    backgroundColor: 'rgba(20,32,28,0.88)',
   },
   card: {
     width: '100%',

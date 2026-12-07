@@ -7,8 +7,8 @@ import {
   Text,
   View,
 } from 'react-native';
-import Svg, { Circle, Path, Polygon, Rect } from 'react-native-svg';
 import { HEX } from '../theme';
+import { LootMark } from './LootMark';
 
 export function StartupScreen({
   onAnimationComplete,
@@ -82,62 +82,15 @@ export function StartupScreen({
     <View style={styles.container}>
       <Animated.View style={[styles.mark, entranceStyle]}>
         <Animated.View style={[styles.halo, { transform: [{ scale: pulse }] }]} />
-        <Svg height={220} viewBox="0 0 220 220" width={220}>
-          <Circle
-            cx={110}
-            cy={110}
-            fill="#191A15"
-            r={88}
-            stroke="#34342D"
-            strokeWidth={2}
-          />
-          <Circle
-            cx={110}
-            cy={110}
-            fill="none"
-            r={73}
-            stroke={HEX.lime}
-            strokeOpacity={0.18}
-            strokeWidth={1.5}
-          />
-          <Path
-            d="M74 61v98m8-49 66-49m-66 49 66 49"
-            fill="none"
-            stroke={HEX.background}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={34}
-          />
-          <Path
-            d="M74 61v98m8-49 66-49m-66 49 66 49"
-            fill="none"
-            stroke={HEX.lime}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={23}
-          />
-          <Polygon
-            fill={HEX.pink}
-            points="164,41 168,51 179,52 171,59 173,70 164,64 155,70 157,59 149,52 160,51"
-          />
-          <Rect
-            fill={HEX.blue}
-            height={7}
-            rx={3.5}
-            transform="rotate(-35 51 171)"
-            width={28}
-            x={37}
-            y={167}
-          />
-        </Svg>
+        <LootMark size={190} />
       </Animated.View>
       <Animated.View style={entranceStyle}>
         <Text style={styles.logo}>
-          KANE<Text style={styles.logoAccent}>.</Text>
+          LOOT<Text style={styles.logoAccent}> ✦</Text>
         </Text>
-        <Text style={styles.caption}>FINANÇAS NO SEU RITMO</Text>
+        <Text style={styles.caption}>SUA JORNADA FINANCEIRA</Text>
       </Animated.View>
-      <Text style={styles.loading}>CARREGANDO SEU RITMO</Text>
+      <Text style={styles.loading}>PREPARANDO SUA JORNADA</Text>
       <ActivityIndicator color={HEX.lime} size="small" style={styles.loader} />
     </View>
   );
@@ -161,17 +114,17 @@ const styles = StyleSheet.create({
     width: 186,
     height: 186,
     borderRadius: 93,
-    backgroundColor: 'rgba(213,255,54,0.07)',
+    backgroundColor: 'rgba(217,179,92,0.10)',
   },
   logo: {
-    color: '#F6F4EA',
+    color: HEX.parchment,
     fontSize: 42,
     fontWeight: '900',
     letterSpacing: -2,
     marginTop: 16,
   },
   logoAccent: {
-    color: HEX.pink,
+    color: HEX.gold,
   },
   caption: {
     color: HEX.muted,

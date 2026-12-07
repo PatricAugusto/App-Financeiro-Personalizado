@@ -40,10 +40,10 @@ export function CategoryBudgetList({
       <YStack gap={14}>
         <YStack gap={4}>
           <Text color={COLORS.white} fontSize={15} fontWeight="900">
-            ORÇAMENTO POR CATEGORIA
+            COFRES POR CATEGORIA
           </Text>
           <Text color={COLORS.muted} fontSize={11}>
-            Defina limites mensais e acompanhe os gastos.
+            Defina limites de ouro mensais para cada categoria.
           </Text>
         </YStack>
 
@@ -128,7 +128,7 @@ function BudgetRow({
     ? HEX.pink
     : percentage !== null && percentage >= 80
       ? HEX.orange
-      : HEX.lime;
+      : HEX.blue;
 
   async function saveBudget() {
     const trimmedAmount = amount.trim();
@@ -257,7 +257,7 @@ function BudgetRow({
               CANCELAR
             </Button>
             <Button
-              backgroundColor={COLORS.pink}
+              backgroundColor={COLORS.orange}
               color={COLORS.white}
               disabled={saving}
               flex={1}
@@ -300,7 +300,7 @@ const styles = {
   track: {
     height: 8,
     borderRadius: 99,
-    backgroundColor: '#34342D',
+    backgroundColor: HEX.moss,
     overflow: 'hidden' as const,
   },
   fill: {

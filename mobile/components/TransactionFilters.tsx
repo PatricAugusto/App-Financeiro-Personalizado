@@ -81,7 +81,7 @@ export function TransactionFilters({
           color={COLORS.white}
           flex={1}
           onChangeText={setSearch}
-          placeholder="Buscar lançamento"
+          placeholder="Buscar registro"
           value={search}
         />
         <Button

@@ -58,7 +58,7 @@ export async function loadDashboard(selectedMonth = new Date()): Promise<Dashboa
         `SELECT
            t.category,
            COALESCE(c.icon, '📌') AS icon,
-           COALESCE(c.color, '#FF4FA3') AS color,
+           COALESCE(c.color, '#B8343E') AS color,
            SUM(t.amount_cents) AS expenseCents
          FROM transactions t
          LEFT JOIN categories c ON c.name = t.category

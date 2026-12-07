@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Kane",
+    "name": "Loot",
     "slug": "kane",
     "version": "1.1.0",
     "orientation": "portrait",
@@ -9,10 +9,10 @@
       "image": "./assets/splash-icon.png",
       "imageWidth": 220,
       "resizeMode": "contain",
-      "backgroundColor": "#11110F"
+      "backgroundColor": "#14201C"
     },
-    "backgroundColor": "#11110F",
-    "primaryColor": "#D5FF36",
+    "backgroundColor": "#14201C",
+    "primaryColor": "#6FA84B",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true
@@ -21,7 +21,7 @@
       "package": "com.kane.finance",
       "versionCode": 2,
       "adaptiveIcon": {
-        "backgroundColor": "#11110F",
+        "backgroundColor": "#14201C",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

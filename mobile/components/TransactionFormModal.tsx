@@ -86,7 +86,7 @@ export function TransactionFormModal({
       setError(
         saveError instanceof Error
           ? saveError.message
-          : 'Não foi possível salvar o lançamento.',
+          : 'Não foi possível salvar o registro.',
       );
     } finally {
       setSaving(false);
@@ -126,10 +126,10 @@ export function TransactionFormModal({
           <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
             <YStack>
               <Text color={COLORS.lime} fontSize={11} fontWeight="900" letterSpacing={1.4}>
-                NOVA MOVIMENTAÇÃO
+                NOVO REGISTRO DA JORNADA
               </Text>
               <Text color={COLORS.white} fontSize={24} fontWeight="900">
-                {transaction ? 'Editar lançamento' : 'Novo lançamento'}
+                {transaction ? 'Editar registro' : 'Novo registro'}
               </Text>
             </YStack>
             <Button
@@ -161,14 +161,14 @@ export function TransactionFormModal({
           </XStack>
 
           <DatePickerField
-            label="DATA DO LANÇAMENTO"
+            label="DATA DO REGISTRO"
             value={date}
             onChange={setDate}
             maximumDate={new Date()}
           />
 
           <YStack gap={8}>
-            <FieldLabel>DESCRIÇÃO</FieldLabel>
+            <FieldLabel>DESCRIÇÃO DO REGISTRO</FieldLabel>
             <Input
               autoCapitalize="sentences"
               backgroundColor={COLORS.field}
@@ -176,7 +176,7 @@ export function TransactionFormModal({
               rounded={13}
               color={COLORS.white}
               onChangeText={setTitle}
-              placeholder="Ex.: mercado, salário..."
+              placeholder="Ex.: compra no mercado, salário..."
               value={title}
             />
           </YStack>
@@ -221,7 +221,7 @@ export function TransactionFormModal({
 
           {error ? <Text color={COLORS.pink} fontSize={13}>{error}</Text> : null}
           <Button
-            backgroundColor={COLORS.lime}
+            backgroundColor={COLORS.orange}
             rounded={14}
             color={COLORS.background}
             disabled={saving}
@@ -231,7 +231,7 @@ export function TransactionFormModal({
             onPress={() => void saveTransaction()}
             opacity={saving ? 0.7 : 1}
           >
-            {saving ? 'SALVANDO...' : 'SALVAR LANÇAMENTO'}
+            {saving ? 'SALVANDO...' : 'REGISTRAR MOVIMENTAÇÃO'}
           </Button>
         </YStack>
       </KeyboardAvoidingView>
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.68)',
+    backgroundColor: 'rgba(20,32,28,0.88)',
   },
   form: {
     flexShrink: 0,
