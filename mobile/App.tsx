@@ -11,6 +11,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { TamaguiProvider } from 'tamagui';
 import { styles } from './App.styles';
 import { AppHeader } from './components/AppHeader/AppHeader';
+import { BackupModal } from './components/BackupModal/BackupModal';
 import { CategoryManager } from './components/CategoryManager/CategoryManager';
 import { DeleteConfirmationModal } from './components/DeleteConfirmationModal/DeleteConfirmationModal';
 import { FinanceDashboard } from './components/FinanceDashboard/FinanceDashboard';
@@ -31,6 +32,7 @@ function AppContent() {
   const [activePage, setActivePage] = useState<Page>('overview');
   const [showFinancialValues, setShowFinancialValues] = useState(true);
   const [formVisible, setFormVisible] = useState(false);
+  const [backupVisible, setBackupVisible] = useState(false);
   const [transactionToEdit, setTransactionToEdit] = useState<Transaction | null>(null);
   const [startupAnimationFinished, setStartupAnimationFinished] = useState(false);
 
@@ -58,6 +60,7 @@ function AppContent() {
       <StatusBar style="light" />
       <SafeAreaView style={styles.screen}>
         <AppHeader
+          onOpenBackup={() => setBackupVisible(true)}
           onToggleValues={() => setShowFinancialValues((visible) => !visible)}
           showFinancialValues={showFinancialValues}
           summary={dashboard.summary}
@@ -134,6 +137,12 @@ function AppContent() {
             }}
             onSubmit={data.saveTransaction}
             transaction={transactionToEdit}
+          />
+        ) : null}
+        {backupVisible ? (
+          <BackupModal
+            onClose={() => setBackupVisible(false)}
+            onImported={() => refreshData()}
           />
         ) : null}
         <DeleteConfirmationModal

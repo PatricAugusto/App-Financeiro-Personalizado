@@ -64,7 +64,14 @@ export type CategoryExpense = {
   expenseCents: number;
 };
 
+export type MonthTotals = {
+  month: string;
+  incomeCents: number;
+  expenseCents: number;
+};
+
 export type Analytics = {
+  history: MonthTotals[];
   categoryExpenses: CategoryExpense[];
   previousMonthExpenseCents: number;
 };

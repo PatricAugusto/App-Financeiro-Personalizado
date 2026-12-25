@@ -46,6 +46,7 @@ const EMPTY_DASHBOARD: Dashboard = {
     transactionCount: 0,
   },
   analytics: {
+    history: [],
     categoryExpenses: [],
     previousMonthExpenseCents: 0,
   },

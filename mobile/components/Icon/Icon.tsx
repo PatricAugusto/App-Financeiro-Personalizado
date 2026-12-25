@@ -13,6 +13,7 @@ const PATHS = {
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7',
   left: 'M15 5l-7 7 7 7',
   right: 'M9 5l7 7-7 7',
+  backup: 'M4 14v6h16v-6M12 3v12M7 10l5 5 5-5',
   backspace: 'M9 5h12v14H9l-7-7zM11 9l6 6M17 9l-6 6',
 };
 

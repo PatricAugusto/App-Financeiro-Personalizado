@@ -1,4 +1,5 @@
 import { getDatabase } from './connection';
+import { monthKey } from '../financeDate';
 import type {
   Analytics,
   Dashboard,
@@ -13,6 +14,8 @@ type Totals = {
 };
 
 type MonthlyTotals = Pick<Totals, 'incomeCents' | 'expenseCents'>;
+
+const HISTORY_MONTHS = 6;
 
 type PreviousMonthTotals = {
   expenseCents: number;
@@ -30,7 +33,10 @@ export async function loadDashboard(selectedMonth = new Date()): Promise<Dashboa
   const previousMonthStart = new Date(monthStart);
   previousMonthStart.setMonth(previousMonthStart.getMonth() - 1);
 
-  const [transactions, totals, monthlyTotals, categoryExpenses, previousMonthTotals] =
+  const historyStart = new Date(monthStart);
+  historyStart.setMonth(historyStart.getMonth() - (HISTORY_MONTHS - 1));
+
+  const [transactions, totals, monthlyTotals, categoryExpenses, previousMonthTotals, historyRows] =
     await Promise.all([
       database.getAllAsync<Transaction>(`
         SELECT id, title, amount_cents AS amountCents, kind, category, created_at AS createdAt
@@ -75,6 +81,17 @@ export async function loadDashboard(selectedMonth = new Date()): Promise<Dashboa
         previousMonthStart.toISOString(),
         monthStart.toISOString(),
       ),
+      database.getAllAsync<Analytics['history'][number]>(
+        `SELECT
+           strftime('%Y-%m', created_at, 'localtime') AS month,
+           SUM(CASE WHEN kind = 'income' THEN amount_cents ELSE 0 END) AS incomeCents,
+           SUM(CASE WHEN kind = 'expense' THEN amount_cents ELSE 0 END) AS expenseCents
+         FROM transactions
+         WHERE created_at >= ? AND created_at < ?
+         GROUP BY month`,
+        historyStart.toISOString(),
+        nextMonthStart.toISOString(),
+      ),
     ]);
 
   if (!totals || !monthlyTotals || !previousMonthTotals) {
@@ -93,7 +110,17 @@ export async function loadDashboard(selectedMonth = new Date()): Promise<Dashboa
     xpToNextLevel: 100,
     transactionCount: totals.transactionCount,
   };
+  // Meses sem lançamento também aparecem no gráfico, zerados.
+  const history = Array.from({ length: HISTORY_MONTHS }, (_, index) => {
+    const month = monthKey(
+      new Date(historyStart.getFullYear(), historyStart.getMonth() + index, 1),
+    );
+    return historyRows.find((row) => row.month === month)
+      ?? { month, incomeCents: 0, expenseCents: 0 };
+  });
+
   const analytics: Analytics = {
+    history,
     categoryExpenses,
     previousMonthExpenseCents: previousMonthTotals.expenseCents,
   };

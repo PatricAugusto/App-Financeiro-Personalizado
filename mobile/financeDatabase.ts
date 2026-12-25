@@ -1,3 +1,4 @@
+export { readBackupData, replaceAllData } from './financeDatabase/backup';
 export { loadDashboard } from './financeDatabase/dashboard';
 export {
   loadCategories,
@@ -25,6 +26,7 @@ export type {
   CategoryDraft,
   Dashboard,
   LastCategories,
+  MonthTotals,
   NewTransaction,
   Summary,
   Transaction,

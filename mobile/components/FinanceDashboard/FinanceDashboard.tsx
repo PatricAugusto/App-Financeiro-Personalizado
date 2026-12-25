@@ -2,11 +2,12 @@ import { ActivityIndicator, Platform, View } from 'react-native';
 import type { Analytics, CategoryBudget, Summary } from '../../financeDatabase';
 import { monthKey } from '../../financeDate';
 import { formatFinancialValue } from '../../financeFormat';
-import { HEX, resolveCategoryColor } from '../../theme';
+import { HEX } from '../../theme';
 import { Btn } from '../Btn/Btn';
 import { CategoryBudgetList } from '../CategoryBudgetList/CategoryBudgetList';
-import { CategoryIcon } from '../CategoryIcon/CategoryIcon';
+import { CategoryDonut } from '../CategoryDonut/CategoryDonut';
 import { Icon } from '../Icon/Icon';
+import { MonthlyEvolution } from '../MonthlyEvolution/MonthlyEvolution';
 import { Panel } from '../Panel/Panel';
 import { SegmentBar } from '../SegmentBar/SegmentBar';
 import { Txt } from '../Txt/Txt';
@@ -111,30 +112,19 @@ export function FinanceDashboard({
         {analytics.categoryExpenses.length === 0 ? (
           <Txt color={HEX.ash} size={12}>Sem despesas neste mês</Txt>
         ) : (
-          <View style={styles.categories}>
-            {analytics.categoryExpenses.map((category) => {
-              const percentage = summary.expenseCents > 0
-                ? Math.round((category.expenseCents / summary.expenseCents) * 100)
-                : 0;
-              const color = resolveCategoryColor(category.color);
-
-              return (
-                <View key={category.category} style={styles.category}>
-                  <View style={styles.categoryHeader}>
-                    <CategoryIcon color={color} icon={category.icon} size={16} />
-                    <Txt numberOfLines={1} size={12} weight="medium" style={styles.flex}>
-                      {category.category}
-                    </Txt>
-                    <Txt color={HEX.ash} size={11}>
-                      {formatFinancialValue(category.expenseCents, showFinancialValues)}
-                    </Txt>
-                  </View>
-                  <SegmentBar color={color} percentage={percentage} />
-                </View>
-              );
-            })}
-          </View>
+          <CategoryDonut
+            expenses={analytics.categoryExpenses}
+            showFinancialValues={showFinancialValues}
+          />
         )}
+      </Panel>
+
+      <Panel index="/03" title="Evolução">
+        <MonthlyEvolution
+          history={analytics.history}
+          key={monthKey(selectedMonth)}
+          showFinancialValues={showFinancialValues}
+        />
       </Panel>
 
       <CategoryBudgetList

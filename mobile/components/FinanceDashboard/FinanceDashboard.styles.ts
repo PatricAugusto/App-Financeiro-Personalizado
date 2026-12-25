@@ -26,17 +26,6 @@ export const styles = StyleSheet.create({
     gap: 6,
     marginTop: 12,
   },
-  categories: {
-    gap: 14,
-  },
-  category: {
-    gap: 8,
-  },
-  categoryHeader: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 8,
-  },
   flex: {
     flex: 1,
   },

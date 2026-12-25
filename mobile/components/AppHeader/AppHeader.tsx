@@ -12,10 +12,12 @@ export function AppHeader({
   summary,
   showFinancialValues,
   onToggleValues,
+  onOpenBackup,
 }: {
   summary: Summary;
   showFinancialValues: boolean;
   onToggleValues: () => void;
+  onOpenBackup: () => void;
 }) {
   return (
     <View style={styles.header}>
@@ -33,6 +35,12 @@ export function AppHeader({
         </View>
         <SegmentBar percentage={(summary.xpIntoLevel / summary.xpToNextLevel) * 100} />
       </View>
+      <Btn
+        accessibilityLabel="Backup dos dados"
+        icon={<Icon color={HEX.bone} name="backup" />}
+        onPress={onOpenBackup}
+        style={styles.toggle}
+      />
       <Btn
         accessibilityLabel={
           showFinancialValues ? 'Ocultar valores financeiros' : 'Mostrar valores financeiros'

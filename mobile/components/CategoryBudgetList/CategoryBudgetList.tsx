@@ -59,7 +59,7 @@ export function CategoryBudgetList({
           style={styles.bell}
         />
       ) : null}
-      index="/03"
+      index="/04"
       title="Limites"
     >
       <View style={styles.list}>
