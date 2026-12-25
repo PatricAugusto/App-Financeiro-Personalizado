@@ -44,14 +44,23 @@ export async function getDatabase() {
           );
         `);
 
-        for (const category of DEFAULT_CATEGORIES) {
-          await database.runAsync(
-            `INSERT OR IGNORE INTO categories (name, icon, color) VALUES (?, ?, ?)`,
-            category.name,
-            category.icon,
-            category.color,
+        // Só num banco sem categorias: assim uma padrão renomeada não volta.
+        await database.withTransactionAsync(async () => {
+          const stored = await database.getFirstAsync<{ count: number }>(
+            'SELECT COUNT(*) AS count FROM categories',
           );
-        }
+          if (stored?.count) {
+            return;
+          }
+          for (const category of DEFAULT_CATEGORIES) {
+            await database.runAsync(
+              'INSERT INTO categories (name, icon, color) VALUES (?, ?, ?)',
+              category.name,
+              category.icon,
+              category.color,
+            );
+          }
+        });
 
         const existingCategories = await database.getAllAsync<{ name: string }>(
           'SELECT DISTINCT category AS name FROM transactions',
