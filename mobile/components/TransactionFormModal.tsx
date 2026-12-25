@@ -4,14 +4,17 @@ import {
   Modal,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
+  View,
 } from 'react-native';
-import { Button, Input, Text, XStack, YStack } from 'tamagui';
 import type { Category, NewTransaction, Transaction, TransactionKind } from '../financeDatabase';
 import { dateInputValue, storedDateInputValue } from '../financeDate';
 import { parseAmount } from '../financeFormat';
-import { COLORS } from '../theme';
+import { HEX, resolveCategoryColor } from '../theme';
+import { CategoryIcon } from './CategoryIcon';
 import { DatePickerField } from './DatePickerField';
+import { Btn, Field, FieldLabel, Txt } from './ui';
 
 export function TransactionFormModal({
   visible,
@@ -113,164 +116,96 @@ export function TransactionFormModal({
           onPress={closeForm}
           style={styles.backdropPressable}
         />
-        <YStack
-          backgroundColor={COLORS.surface}
-          borderColor={COLORS.line}
-          style={styles.form}
-          borderWidth={1}
-          gap={16}
-          p={20}
-          pb={28}
-          w="100%"
-        >
-          <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
-            <YStack>
-              <Text color={COLORS.lime} fontSize={11} fontWeight="900" letterSpacing={1.4}>
-                NOVO REGISTRO DA JORNADA
-              </Text>
-              <Text color={COLORS.white} fontSize={24} fontWeight="900">
-                {transaction ? 'Editar registro' : 'Novo registro'}
-              </Text>
-            </YStack>
-            <Button
-              backgroundColor={COLORS.line}
-              rounded={20}
-              color={COLORS.white}
+        <View style={styles.form}>
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            <View style={styles.header}>
+              <Txt size={20} weight="bold" style={styles.flex}>
+                {transaction ? 'Editar lançamento' : 'Novo lançamento'}
+              </Txt>
+              <Btn
+                accessibilityLabel="Fechar"
+                disabled={saving}
+                label="×"
+                onPress={closeForm}
+                style={styles.close}
+              />
+            </View>
+
+            <View style={styles.row}>
+              <Btn
+                label="Despesa"
+                onPress={() => setKind('expense')}
+                selected={kind === 'expense'}
+                style={styles.flex}
+              />
+              <Btn
+                label="Receita"
+                onPress={() => setKind('income')}
+                selected={kind === 'income'}
+                style={styles.flex}
+              />
+            </View>
+
+            <DatePickerField
+              label="Data"
+              value={date}
+              onChange={setDate}
+              maximumDate={new Date()}
+            />
+
+            <View style={styles.group}>
+              <FieldLabel>Descrição</FieldLabel>
+              <Field
+                autoCapitalize="sentences"
+                onChangeText={setTitle}
+                placeholder="Ex.: compra no mercado, salário..."
+                value={title}
+              />
+            </View>
+
+            <View style={styles.group}>
+              <FieldLabel>Valor (R$)</FieldLabel>
+              <Field
+                keyboardType="decimal-pad"
+                onChangeText={setAmount}
+                placeholder="0,00"
+                value={amount}
+              />
+            </View>
+
+            <View style={styles.group}>
+              <FieldLabel>Categoria</FieldLabel>
+              <View style={styles.chips}>
+                {availableCategories.map((item) => (
+                  <Btn
+                    key={item.id}
+                    icon={(
+                      <CategoryIcon
+                        color={category === item.name ? HEX.void : resolveCategoryColor(item.color)}
+                        icon={item.icon}
+                        size={16}
+                      />
+                    )}
+                    label={item.name}
+                    onPress={() => setCategory(item.name)}
+                    selected={category === item.name}
+                  />
+                ))}
+              </View>
+            </View>
+
+            {error ? <Txt color={HEX.alert}>{error}</Txt> : null}
+            <Btn
+              arrow
               disabled={saving}
-              h={40}
-              onPress={closeForm}
-              w={40}
-            >
-              ×
-            </Button>
-          </XStack>
-
-          <XStack backgroundColor={COLORS.field} rounded={14} p={4} style={{ flexDirection: 'row' }}>
-            <KindButton
-              active={kind === 'expense'}
-              label="DESPESA"
-              onPress={() => setKind('expense')}
-              selectedColor={COLORS.pink}
+              label={saving ? 'Salvando...' : 'Salvar lançamento'}
+              onPress={() => void saveTransaction()}
+              variant="primary"
             />
-            <KindButton
-              active={kind === 'income'}
-              label="RECEITA"
-              onPress={() => setKind('income')}
-              selectedColor={COLORS.blue}
-            />
-          </XStack>
-
-          <DatePickerField
-            label="DATA DO REGISTRO"
-            value={date}
-            onChange={setDate}
-            maximumDate={new Date()}
-          />
-
-          <YStack gap={8}>
-            <FieldLabel>DESCRIÇÃO DO REGISTRO</FieldLabel>
-            <Input
-              autoCapitalize="sentences"
-              backgroundColor={COLORS.field}
-              borderColor={COLORS.fieldBorder}
-              rounded={13}
-              color={COLORS.white}
-              onChangeText={setTitle}
-              placeholder="Ex.: compra no mercado, salário..."
-              value={title}
-            />
-          </YStack>
-
-          <YStack gap={8}>
-            <FieldLabel>VALOR (R$)</FieldLabel>
-            <Input
-              backgroundColor={COLORS.field}
-              borderColor={COLORS.fieldBorder}
-              rounded={13}
-              color={COLORS.white}
-              keyboardType="decimal-pad"
-              onChangeText={setAmount}
-              placeholder="0,00"
-              value={amount}
-            />
-          </YStack>
-
-          <YStack gap={8}>
-            <FieldLabel>CATEGORIA</FieldLabel>
-            <XStack flexWrap="wrap" gap={8} style={{ flexDirection: 'row' }}>
-              {availableCategories.map((item) => (
-                <Button
-                  key={item.id}
-                  backgroundColor={COLORS.field}
-                  borderColor={COLORS.fieldBorder}
-                  rounded={18}
-                  borderWidth={1}
-                  color={category === item.name ? COLORS.background : COLORS.white}
-                  h={36}
-                  onPress={() => setCategory(item.name)}
-                  px={12}
-                  style={category === item.name
-                    ? { backgroundColor: item.color, borderColor: item.color }
-                    : undefined}
-                >
-                  {item.icon} {item.name}
-                </Button>
-              ))}
-            </XStack>
-          </YStack>
-
-          {error ? <Text color={COLORS.pink} fontSize={13}>{error}</Text> : null}
-          <Button
-            backgroundColor={COLORS.orange}
-            rounded={14}
-            color={COLORS.background}
-            disabled={saving}
-            fontSize={14}
-            fontWeight="900"
-            h={52}
-            onPress={() => void saveTransaction()}
-            opacity={saving ? 0.7 : 1}
-          >
-            {saving ? 'SALVANDO...' : 'REGISTRAR MOVIMENTAÇÃO'}
-          </Button>
-        </YStack>
+          </ScrollView>
+        </View>
       </KeyboardAvoidingView>
     </Modal>
-  );
-}
-
-function KindButton({
-  active,
-  label,
-  onPress,
-  selectedColor,
-}: {
-  active: boolean;
-  label: string;
-  onPress: () => void;
-  selectedColor: 'pink' | 'blue';
-}) {
-  return (
-    <Button
-      backgroundColor={active ? selectedColor : COLORS.field}
-      rounded={11}
-      color={active ? COLORS.background : COLORS.muted}
-      flex={1}
-      fontSize={12}
-      fontWeight="900"
-      h={42}
-      onPress={onPress}
-    >
-      {label}
-    </Button>
-  );
-}
-
-function FieldLabel({ children }: { children: string }) {
-  return (
-    <Text color={COLORS.muted} fontSize={11} fontWeight="800" letterSpacing={1}>
-      {children}
-    </Text>
   );
 }
 
@@ -278,12 +213,42 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(20,32,28,0.88)',
+    backgroundColor: 'rgba(10,11,10,0.88)',
   },
   form: {
-    flexShrink: 0,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    backgroundColor: HEX.panel,
+    borderTopColor: HEX.acid,
+    borderTopWidth: 2,
+    flexShrink: 1,
+    maxHeight: '92%',
+  },
+  content: {
+    gap: 16,
+    padding: 20,
+    paddingBottom: 28,
+  },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+  },
+  row: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  group: {
+    gap: 8,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  flex: {
+    flex: 1,
+  },
+  close: {
+    width: 44,
   },
   backdropPressable: {
     flex: 1,

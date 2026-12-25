@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   Animated,
-  Easing,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { HEX } from '../theme';
 import { LootMark } from './LootMark';
+import { HazardStripes, Txt } from './ui';
 
 export function StartupScreen({
   onAnimationComplete,
@@ -16,131 +16,73 @@ export function StartupScreen({
   onAnimationComplete: () => void;
 }) {
   const [entrance] = useState(() => new Animated.Value(0));
-  const [pulse] = useState(() => new Animated.Value(0.85));
 
   useEffect(() => {
-    const entranceAnimation = Animated.parallel([
-      Animated.timing(entrance, {
-        toValue: 1,
-        duration: 650,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-      Animated.spring(pulse, {
-        toValue: 1,
-        speed: 12,
-        bounciness: 9,
-        useNativeDriver: true,
-      }),
-    ]);
-    let pulseAnimation: Animated.CompositeAnimation | undefined;
+    let animation: Animated.CompositeAnimation | undefined;
+    let active = true;
 
-    entranceAnimation.start(({ finished }) => {
-      if (!finished) {
-        return;
-      }
-
-      onAnimationComplete();
-      pulseAnimation = Animated.loop(
-        Animated.sequence([
-          Animated.timing(pulse, {
-            toValue: 1.045,
-            duration: 850,
-            easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true,
-          }),
-          Animated.timing(pulse, {
-            toValue: 1,
-            duration: 850,
-            easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true,
-          }),
-        ]),
-      );
-      pulseAnimation.start();
-    });
+    AccessibilityInfo.isReduceMotionEnabled()
+      .catch(() => false)
+      .then((reduceMotion) => {
+        if (!active) {
+          return;
+        }
+        // Entrada em degraus, como uma imagem sendo renderizada.
+        animation = Animated.timing(entrance, {
+          toValue: 1,
+          duration: reduceMotion ? 0 : 800,
+          easing: (value: number) => Math.floor(value * 6) / 6,
+          useNativeDriver: true,
+        });
+        animation.start(({ finished }) => {
+          if (finished) {
+            onAnimationComplete();
+          }
+        });
+      });
 
     return () => {
-      entranceAnimation.stop();
-      pulseAnimation?.stop();
+      active = false;
+      animation?.stop();
     };
-  }, [entrance, onAnimationComplete, pulse]);
-
-  const entranceStyle = {
-    opacity: entrance,
-    transform: [
-      {
-        scale: entrance.interpolate({
-          inputRange: [0, 1],
-          outputRange: [0.72, 1],
-        }),
-      },
-    ],
-  };
+  }, [entrance, onAnimationComplete]);
 
   return (
     <View style={styles.container}>
-      <Animated.View style={[styles.mark, entranceStyle]}>
-        <Animated.View style={[styles.halo, { transform: [{ scale: pulse }] }]} />
-        <LootMark size={190} />
+      <Animated.View style={[styles.center, { opacity: entrance }]}>
+        <LootMark size={112} />
+        <Txt size={44} weight="bold" style={styles.logo}>LOOT_</Txt>
+        <Txt color={HEX.acid} size={13} weight="medium">SISTEMA FINANCEIRO</Txt>
+        <Txt color={HEX.ash} size={11} style={styles.loading}>&gt; carregando dados locais...</Txt>
+        <ActivityIndicator color={HEX.acid} size="small" />
       </Animated.View>
-      <Animated.View style={entranceStyle}>
-        <Text style={styles.logo}>
-          LOOT<Text style={styles.logoAccent}> ✦</Text>
-        </Text>
-        <Text style={styles.caption}>SUA JORNADA FINANCEIRA</Text>
-      </Animated.View>
-      <Text style={styles.loading}>PREPARANDO SUA JORNADA</Text>
-      <ActivityIndicator color={HEX.lime} size="small" style={styles.loader} />
+      <View style={styles.stripes}>
+        <HazardStripes height={28} />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    alignItems: 'center',
-    backgroundColor: HEX.background,
+    backgroundColor: HEX.void,
     flex: 1,
     justifyContent: 'center',
   },
-  mark: {
+  center: {
     alignItems: 'center',
-    height: 220,
-    justifyContent: 'center',
-    width: 220,
-  },
-  halo: {
-    position: 'absolute',
-    width: 186,
-    height: 186,
-    borderRadius: 93,
-    backgroundColor: 'rgba(217,179,92,0.10)',
   },
   logo: {
-    color: HEX.parchment,
-    fontSize: 42,
-    fontWeight: '900',
-    letterSpacing: -2,
-    marginTop: 16,
-  },
-  logoAccent: {
-    color: HEX.gold,
-  },
-  caption: {
-    color: HEX.muted,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 2,
-    marginTop: 4,
+    marginTop: 24,
   },
   loading: {
-    color: HEX.muted,
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 1.5,
-    marginTop: 32,
+    marginBottom: 14,
+    marginTop: 36,
   },
-  loader: {
-    marginTop: 12,
+  stripes: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
   },
 });

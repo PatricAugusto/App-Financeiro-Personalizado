@@ -1,6 +1,6 @@
 # Loot
 
-Aplicativo Loot de finanças pessoais com ambientação de RPG e progressão gamificada.
+Aplicativo Loot de finanças pessoais com visual cyber brutalista e progressão gamificada.
 
 ## Stack
 
@@ -30,7 +30,7 @@ Abra o Expo Go no celular e leia o QR code exibido no terminal integrado do VS C
 - Registro de lançamentos com tipo e categoria.
 - Exclusão de lançamentos com confirmação.
 - Persistência local no SQLite do app.
-- Pontuação de 10 pontos por lançamento, com faixas de progresso a cada 100 pontos.
+- Pontuação de 10 bits por lançamento, com um nível de acesso a cada 100 bits.
 - Emblema Loot para dispositivos móveis e tela de abertura animada com a identidade visual do app.
 
 A interface fica separada em componentes por responsabilidade, com tema e formatação financeira compartilhados.

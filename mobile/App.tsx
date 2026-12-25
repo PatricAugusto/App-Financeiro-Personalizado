@@ -3,16 +3,17 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
+  View,
 } from 'react-native';
+import {
+  IBMPlexMono_400Regular,
+  IBMPlexMono_600SemiBold,
+  IBMPlexMono_700Bold,
+  useFonts,
+} from '@expo-google-fonts/ibm-plex-mono';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import {
-  Button,
-  TamaguiProvider,
-  Text,
-  XStack,
-  YStack,
-} from 'tamagui';
+import { TamaguiProvider } from 'tamagui';
 import config from './tamagui.config';
 import {
   claimBudgetAlert,
@@ -50,7 +51,8 @@ import { FinanceOverview } from './components/FinanceOverview';
 import { LootMark } from './components/LootMark';
 import { StartupScreen } from './components/StartupScreen';
 import { TransactionFormModal } from './components/TransactionFormModal';
-import { COLORS, HEX } from './theme';
+import { Btn, Txt } from './components/ui';
+import { HEX } from './theme';
 
 type Page = 'overview' | 'dashboard' | 'categories';
 
@@ -393,64 +395,42 @@ function AppContent() {
     <TamaguiProvider config={config} defaultTheme="dark">
       <StatusBar style="light" />
       <SafeAreaView style={styles.safeArea}>
-        <YStack backgroundColor={COLORS.background} flex={1}>
-          <XStack
-            items="center"
-            justify="space-between"
-            px={20}
-            py={14}
-            style={{ flexDirection: 'row' }}
-          >
-            <XStack items="center" gap={8} style={{ flexDirection: 'row' }}>
-              <LootMark size={40} />
-              <YStack gap={2}>
-                <Text color={COLORS.white} fontSize={27} fontWeight="900" letterSpacing={-1.5}>
-                  LOOT<Text color={COLORS.gold}> ✦</Text>
-                </Text>
-                <Text color={COLORS.muted} fontSize={9} fontWeight="800" letterSpacing={1.4}>
-                  SUA JORNADA FINANCEIRA
-                </Text>
-              </YStack>
-            </XStack>
-            <XStack items="center" gap={12} style={{ flexDirection: 'row' }}>
-              <Text color={COLORS.lime} fontSize={11} fontWeight="900">
-                NÍVEL {dashboard.summary.level}
-              </Text>
-              <Button
-                accessibilityLabel={
-                  showFinancialValues ? 'Ocultar valores financeiros' : 'Mostrar valores financeiros'
-                }
-                backgroundColor={COLORS.surface}
-                color={COLORS.white}
-                fontSize={10}
-                fontWeight="900"
-                h={36}
-                onPress={() => setShowFinancialValues((visible) => !visible)}
-                px={10}
-                rounded={10}
-              >
-                {showFinancialValues ? 'OCULTAR' : 'MOSTRAR'}
-              </Button>
-            </XStack>
-          </XStack>
+        <View style={styles.screen}>
+          <View style={styles.header}>
+            <View style={styles.brand}>
+              <LootMark size={38} />
+              <View>
+                <Txt size={20} weight="bold">LOOT_</Txt>
+                <Txt color={HEX.ash} size={9}>ACESSO LV.{String(dashboard.summary.level).padStart(2, '0')}</Txt>
+              </View>
+            </View>
+            <Btn
+              accessibilityLabel={
+                showFinancialValues ? 'Ocultar valores financeiros' : 'Mostrar valores financeiros'
+              }
+              label={showFinancialValues ? 'Ocultar' : 'Mostrar'}
+              onPress={() => setShowFinancialValues((visible) => !visible)}
+              style={styles.toggle}
+            />
+          </View>
 
-          <XStack gap={6} px={16} pb={12} style={{ flexDirection: 'row' }}>
-            <PageButton
-              label="JORNADA"
+          <View style={styles.tabs}>
+            <PageTab
+              label="Painel"
               selected={activePage === 'overview'}
               onPress={() => setActivePage('overview')}
             />
-            <PageButton
-              label="CRÔNICAS"
+            <PageTab
+              label="Análise"
               selected={activePage === 'dashboard'}
               onPress={() => setActivePage('dashboard')}
             />
-            <PageButton
-              label="CATEGORIAS"
+            <PageTab
+              label="Categorias"
               selected={activePage === 'categories'}
               onPress={() => setActivePage('categories')}
             />
-          </XStack>
+          </View>
 
           <ScrollView
             contentContainerStyle={styles.scrollContent}
@@ -533,13 +513,13 @@ function AppContent() {
             }}
             onConfirm={() => void confirmDelete()}
           />
-        </YStack>
+        </View>
       </SafeAreaView>
     </TamaguiProvider>
   );
 }
 
-function PageButton({
+function PageTab({
   label,
   selected,
   onPress,
@@ -548,24 +528,21 @@ function PageButton({
   selected: boolean;
   onPress: () => void;
 }) {
-  return (
-    <Button
-      backgroundColor={selected ? COLORS.lime : COLORS.surface}
-      color={selected ? COLORS.background : COLORS.muted}
-      flex={1}
-      fontSize={10}
-      fontWeight="900"
-      h={40}
-      onPress={onPress}
-      px={5}
-      rounded={12}
-    >
-      {label}
-    </Button>
-  );
+  return <Btn label={label} onPress={onPress} selected={selected} style={styles.tab} />;
 }
 
 export default function App() {
+  const [fontsLoaded, fontError] = useFonts({
+    IBMPlexMono_400Regular,
+    IBMPlexMono_600SemiBold,
+    IBMPlexMono_700Bold,
+  });
+
+  // Sem as fontes o app ainda funciona com a fonte do sistema.
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
+
   return (
     <SafeAreaProvider>
       <AppContent />
@@ -576,10 +553,44 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: HEX.background,
+    backgroundColor: HEX.void,
+  },
+  screen: {
+    flex: 1,
+    backgroundColor: HEX.void,
+  },
+  header: {
+    alignItems: 'center',
+    borderBottomColor: HEX.line,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  brand: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 10,
+  },
+  toggle: {
+    minHeight: 36,
+  },
+  tabs: {
+    borderBottomColor: HEX.line,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  tab: {
+    flex: 1,
+    minHeight: 38,
+    paddingHorizontal: 4,
   },
   scrollContent: {
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingBottom: 32,
   },
 });

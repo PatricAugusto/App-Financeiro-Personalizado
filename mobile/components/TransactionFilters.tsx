@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Button, Input, Text, XStack, YStack } from 'tamagui';
+import { StyleSheet, View } from 'react-native';
 import type { Category, TransactionFilters as TransactionFilterValues } from '../financeDatabase';
 import { parseAmount } from '../financeFormat';
-import { COLORS } from '../theme';
+import { HEX } from '../theme';
 import { DatePickerField } from './DatePickerField';
+import { Btn, Field, FieldLabel, Txt } from './ui';
 
 export function TransactionFilters({
   categories,
@@ -72,178 +73,123 @@ export function TransactionFilters({
   }
 
   return (
-    <YStack gap={10} mb={12}>
-      <XStack gap={8} style={{ flexDirection: 'row' }}>
-        <Input
+    <View style={styles.wrapper}>
+      <View style={styles.row}>
+        <Field
           autoCapitalize="sentences"
-          backgroundColor={COLORS.surface}
-          borderColor={COLORS.line}
-          color={COLORS.white}
-          flex={1}
           onChangeText={setSearch}
-          placeholder="Buscar registro"
+          placeholder="Buscar lançamento"
+          style={styles.flex}
           value={search}
         />
-        <Button
-          backgroundColor={expanded ? COLORS.lime : COLORS.surface}
-          color={expanded ? COLORS.background : COLORS.white}
-          fontSize={10}
-          fontWeight="900"
-          h={44}
+        <Btn
+          label={filterCount > 0 ? `Filtros (${filterCount})` : 'Filtros'}
           onPress={() => setExpanded((current) => !current)}
-          rounded={12}
-        >
-          FILTROS{filterCount > 0 ? ` · ${filterCount}` : ''}
-        </Button>
-      </XStack>
+          selected={expanded}
+        />
+      </View>
 
       {expanded ? (
-        <YStack
-          backgroundColor={COLORS.surface}
-          borderColor={COLORS.line}
-          borderWidth={1}
-          gap={12}
-          p={12}
-          rounded={14}
-        >
-          <YStack gap={7}>
-            <FilterLabel>CATEGORIA</FilterLabel>
-            <XStack flexWrap="wrap" gap={6} style={{ flexDirection: 'row' }}>
-              <FilterChoice
+        <View style={styles.panel}>
+          <View style={styles.group}>
+            <FieldLabel>Categoria</FieldLabel>
+            <View style={styles.chips}>
+              <Btn
                 label="Todas"
-                selected={!category}
                 onPress={() => setCategory('')}
+                selected={!category}
+                style={styles.chip}
               />
               {categories.map((item) => (
-                <FilterChoice
+                <Btn
                   key={item.id}
-                  label={`${item.icon} ${item.name}`}
-                  selected={category === item.name}
+                  label={item.name}
                   onPress={() => setCategory(item.name)}
+                  selected={category === item.name}
+                  style={styles.chip}
                 />
               ))}
-            </XStack>
-          </YStack>
+            </View>
+          </View>
 
-          <YStack gap={7}>
-            <FilterLabel>TIPO</FilterLabel>
-            <XStack gap={6} style={{ flexDirection: 'row' }}>
-              <FilterChoice label="Todos" selected={kind === 'all'} onPress={() => setKind('all')} />
-              <FilterChoice
-                label="Receitas"
-                selected={kind === 'income'}
-                onPress={() => setKind('income')}
-              />
-              <FilterChoice
-                label="Despesas"
-                selected={kind === 'expense'}
-                onPress={() => setKind('expense')}
-              />
-            </XStack>
-          </YStack>
+          <View style={styles.group}>
+            <FieldLabel>Tipo</FieldLabel>
+            <View style={styles.chips}>
+              <Btn label="Todos" onPress={() => setKind('all')} selected={kind === 'all'} style={styles.chip} />
+              <Btn label="Receitas" onPress={() => setKind('income')} selected={kind === 'income'} style={styles.chip} />
+              <Btn label="Despesas" onPress={() => setKind('expense')} selected={kind === 'expense'} style={styles.chip} />
+            </View>
+          </View>
 
-          <XStack gap={8} style={{ flexDirection: 'row' }}>
-            <YStack flex={1}>
-              <DatePickerField label="DE" value={fromDate} onChange={setFromDate} />
-            </YStack>
-            <YStack flex={1}>
-              <DatePickerField label="ATÉ" value={toDate} onChange={setToDate} />
-            </YStack>
-          </XStack>
+          <View style={styles.row}>
+            <View style={styles.flex}>
+              <DatePickerField label="De" value={fromDate} onChange={setFromDate} />
+            </View>
+            <View style={styles.flex}>
+              <DatePickerField label="Até" value={toDate} onChange={setToDate} />
+            </View>
+          </View>
 
-          <XStack gap={8} style={{ flexDirection: 'row' }}>
-            <Input
-              backgroundColor={COLORS.field}
-              borderColor={COLORS.fieldBorder}
-              color={COLORS.white}
-              flex={1}
+          <View style={styles.row}>
+            <Field
               keyboardType="decimal-pad"
               onChangeText={setMinimum}
               placeholder="Valor mínimo"
+              style={styles.flex}
               value={minimum}
             />
-            <Input
-              backgroundColor={COLORS.field}
-              borderColor={COLORS.fieldBorder}
-              color={COLORS.white}
-              flex={1}
+            <Field
               keyboardType="decimal-pad"
               onChangeText={setMaximum}
               placeholder="Valor máximo"
+              style={styles.flex}
               value={maximum}
             />
-          </XStack>
+          </View>
 
-          {error ? <Text color={COLORS.pink} fontSize={12}>{error}</Text> : null}
-          <XStack gap={8} style={{ flexDirection: 'row' }}>
-            <Button
-              backgroundColor={COLORS.line}
-              color={COLORS.white}
-              flex={1}
-              h={42}
-              onPress={clearFilters}
-              rounded={12}
-            >
-              LIMPAR
-            </Button>
-            <Button
-              backgroundColor={COLORS.lime}
-              color={COLORS.background}
-              flex={1}
-              fontWeight="900"
-              h={42}
-              onPress={applyFilters}
-              rounded={12}
-            >
-              APLICAR
-            </Button>
-          </XStack>
-        </YStack>
+          {error ? <Txt color={HEX.alert} size={12}>{error}</Txt> : null}
+          <View style={styles.row}>
+            <Btn label="Limpar" onPress={clearFilters} style={styles.flex} />
+            <Btn label="Aplicar" onPress={applyFilters} style={styles.flex} variant="primary" />
+          </View>
+        </View>
       ) : search ? (
-        <Button
-          backgroundColor={COLORS.lime}
-          color={COLORS.background}
-          fontWeight="900"
-          h={40}
-          onPress={applyFilters}
-          rounded={12}
-        >
-          BUSCAR
-        </Button>
+        <Btn label="Buscar" onPress={applyFilters} variant="primary" />
       ) : null}
-    </YStack>
+    </View>
   );
 }
 
-function FilterLabel({ children }: { children: string }) {
-  return (
-    <Text color={COLORS.muted} fontSize={10} fontWeight="900" letterSpacing={0.8}>
-      {children}
-    </Text>
-  );
-}
-
-function FilterChoice({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Button
-      backgroundColor={selected ? COLORS.lime : COLORS.field}
-      color={selected ? COLORS.background : COLORS.white}
-      fontSize={10}
-      fontWeight="800"
-      h={34}
-      onPress={onPress}
-      px={10}
-      rounded={10}
-    >
-      {label}
-    </Button>
-  );
-}
+const styles = StyleSheet.create({
+  wrapper: {
+    gap: 8,
+    marginBottom: 12,
+  },
+  row: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  // minWidth 0 deixa o campo encolher ao lado dos botões na web.
+  flex: {
+    flex: 1,
+    minWidth: 0,
+  },
+  panel: {
+    backgroundColor: HEX.panel,
+    borderColor: HEX.line,
+    borderWidth: 1,
+    gap: 14,
+    padding: 12,
+  },
+  group: {
+    gap: 8,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  chip: {
+    minHeight: 34,
+  },
+});

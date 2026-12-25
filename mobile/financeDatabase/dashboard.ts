@@ -57,8 +57,8 @@ export async function loadDashboard(selectedMonth = new Date()): Promise<Dashboa
       database.getAllAsync<Analytics['categoryExpenses'][number]>(
         `SELECT
            t.category,
-           COALESCE(c.icon, '📌') AS icon,
-           COALESCE(c.color, '#B8343E') AS color,
+           COALESCE(c.icon, 'other') AS icon,
+           COALESCE(c.color, '#8E9386') AS color,
            SUM(t.amount_cents) AS expenseCents
          FROM transactions t
          LEFT JOIN categories c ON c.name = t.category

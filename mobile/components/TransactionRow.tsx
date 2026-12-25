@@ -1,8 +1,9 @@
-import { View } from 'react-native';
-import { Button, Text, XStack, YStack } from 'tamagui';
+import { StyleSheet, View } from 'react-native';
 import type { Transaction } from '../financeDatabase';
 import { formatFinancialValue } from '../financeFormat';
-import { COLORS, HEX } from '../theme';
+import { HEX, resolveCategoryColor } from '../theme';
+import { CategoryIcon } from './CategoryIcon';
+import { Btn, Txt } from './ui';
 
 export function TransactionRow({
   onDelete,
@@ -20,76 +21,67 @@ export function TransactionRow({
   categoryColor?: string;
 }) {
   const isIncome = transaction.kind === 'income';
-  const color = isIncome ? COLORS.blue : COLORS.pink;
-  const iconColor = categoryColor ?? (isIncome ? HEX.blue : HEX.pink);
+  const iconColor = categoryColor ? resolveCategoryColor(categoryColor) : HEX.ash;
   const date = new Date(transaction.createdAt).toLocaleDateString('pt-BR', {
     day: '2-digit',
     month: 'short',
   });
 
   return (
-    <YStack
-      backgroundColor={COLORS.surface}
-      borderColor={COLORS.line}
-      rounded={16}
-      borderWidth={1}
-      gap={10}
-      p={12}
-    >
-      <XStack items="center" gap={12} style={{ flexDirection: 'row' }}>
-        <View style={[styles.icon, { backgroundColor: `${iconColor}20` }]}>
-          <Text style={{ color: iconColor }} fontSize={18} fontWeight="900">
-            {categoryIcon ?? (isIncome ? '↗' : '↙')}
-          </Text>
+    <View style={styles.row}>
+      <View style={styles.main}>
+        <View style={[styles.icon, { borderColor: iconColor }]}>
+          <CategoryIcon color={iconColor} icon={categoryIcon} />
         </View>
-        <YStack flex={1} gap={4}>
-          <Text color={COLORS.white} fontSize={14} fontWeight="800" numberOfLines={1}>
-            {transaction.title}
-          </Text>
-          <Text color={COLORS.muted} fontSize={11} numberOfLines={1}>
-            {transaction.category} · {date}
-          </Text>
-        </YStack>
-        <Text color={color} fontSize={14} fontWeight="900" numberOfLines={1}>
+        <View style={styles.text}>
+          <Txt numberOfLines={1} size={13} weight="medium">{transaction.title}</Txt>
+          <Txt color={HEX.ash} numberOfLines={1} size={10}>
+            {transaction.category} / {date}
+          </Txt>
+        </View>
+        <Txt color={isIncome ? HEX.acid : HEX.bone} numberOfLines={1} size={13} weight="bold">
           {isIncome ? '+' : '−'} {formatFinancialValue(transaction.amountCents, showFinancialValues)}
-        </Text>
-      </XStack>
-      <XStack gap={8} justify="flex-end" style={{ flexDirection: 'row' }}>
-        <Button
-          backgroundColor={COLORS.field}
-          color={COLORS.white}
-          fontSize={10}
-          fontWeight="900"
-          h={34}
-          onPress={onEdit}
-          rounded={10}
-          w={82}
-        >
-          EDITAR
-        </Button>
-        <Button
-          backgroundColor={COLORS.field}
-          color={COLORS.pink}
-          fontSize={10}
-          fontWeight="900"
-          h={34}
-          onPress={onDelete}
-          rounded={10}
-          w={82}
-        >
-          EXCLUIR
-        </Button>
-      </XStack>
-    </YStack>
+        </Txt>
+      </View>
+      <View style={styles.actions}>
+        <Btn label="Editar" onPress={onEdit} style={styles.action} />
+        <Btn label="Excluir" onPress={onDelete} style={styles.action} variant="danger" />
+      </View>
+    </View>
   );
 }
 
-const styles = {
-  icon: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
+const styles = StyleSheet.create({
+  row: {
+    backgroundColor: HEX.panel,
+    borderColor: HEX.line,
+    borderWidth: 1,
+    gap: 10,
+    padding: 12,
   },
-};
+  main: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+  },
+  icon: {
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 40,
+    justifyContent: 'center',
+    width: 40,
+  },
+  text: {
+    flex: 1,
+    gap: 4,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'flex-end',
+  },
+  action: {
+    minHeight: 34,
+    width: 90,
+  },
+});

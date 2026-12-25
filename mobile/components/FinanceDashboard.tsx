@@ -1,11 +1,12 @@
-import { ActivityIndicator, Platform, View } from 'react-native';
-import { Button, Card, Progress, Text, XStack, YStack } from 'tamagui';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import type { Analytics, CategoryBudget, Summary } from '../financeDatabase';
 import { monthKey } from '../financeDate';
 import { formatFinancialValue } from '../financeFormat';
-import { COLORS, HEX } from '../theme';
+import { HEX, resolveCategoryColor } from '../theme';
 import { CategoryBudgetList } from './CategoryBudgetList';
+import { CategoryIcon } from './CategoryIcon';
 import { MetricCard } from './MetricCard';
+import { Btn, Panel, SegmentBar, Txt } from './ui';
 
 export function FinanceDashboard({
   analytics,
@@ -55,118 +56,82 @@ export function FinanceDashboard({
     : 0;
   const comparisonLabel = !hasPreviousMonthExpenses
     ? summary.expenseCents > 0
-      ? 'SEM DADOS DE DESPESAS DO MÊS ANTERIOR'
-      : 'NENHUMA DESPESA NESTE MÊS'
+      ? 'Sem despesas no mês anterior para comparar.'
+      : 'Nenhuma despesa neste mês.'
     : expenseChange === 0
-      ? 'MESMO VALOR DO MÊS ANTERIOR'
-      : `${expenseChange > 0 ? '+' : ''}${expenseChangePercent}% EM RELAÇÃO AO MÊS ANTERIOR`;
-  const comparisonColor = hasPreviousMonthExpenses
+      ? 'Mesmo valor do mês anterior.'
+      : `${expenseChange > 0 ? '+' : ''}${expenseChangePercent}% em relação ao mês anterior.`;
+  const comparisonColor = hasPreviousMonthExpenses && expenseChange !== 0
     ? expenseChange > 0
-      ? COLORS.pink
-      : expenseChange < 0
-        ? COLORS.blue
-        : COLORS.muted
-    : COLORS.muted;
+      ? HEX.alert
+      : HEX.acid
+    : HEX.ash;
   const expenseToIncomePercent = summary.incomeCents > 0
     ? Math.round((summary.expenseCents / summary.incomeCents) * 100)
     : null;
 
   return (
-    <YStack gap={14} mt={20}>
-      <YStack gap={12}>
-        <YStack gap={4}>
-          <Text color={COLORS.white} fontSize={22} fontWeight="900">
-            CRÔNICAS DO REINO
-          </Text>
-          <XStack items="center" gap={8} style={{ flexDirection: 'row' }}>
-            <Button
-              backgroundColor={COLORS.field}
-              color={COLORS.white}
-              fontSize={18}
-              h={36}
-              onPress={() => onMonthChange(-1)}
-              rounded={10}
-              w={40}
-            >
-              ‹
-            </Button>
-            <Text color={COLORS.muted} flex={1} fontSize={11} letterSpacing={1} text="center">
-              {monthLabel}
-            </Text>
-            <Button
-              backgroundColor={COLORS.field}
-              color={COLORS.white}
-              disabled={!canMoveForward}
-              fontSize={18}
-              h={36}
-              onPress={() => onMonthChange(1)}
-              opacity={canMoveForward ? 1 : 0.4}
-              rounded={10}
-              w={40}
-            >
-              ›
-            </Button>
-          </XStack>
-        </YStack>
-        <Button
-          backgroundColor={COLORS.orange}
-          color={COLORS.white}
-          fontSize={12}
-          fontWeight="900"
-          h={42}
-          onPress={onAddTransaction}
-          rounded={14}
-          w="100%"
-        >
-          + REGISTRAR MOVIMENTAÇÃO
-        </Button>
-      </YStack>
+    <View style={styles.page}>
+      <View style={styles.monthRow}>
+        <Btn
+          accessibilityLabel="Mês anterior"
+          label="‹"
+          onPress={() => onMonthChange(-1)}
+          style={styles.monthButton}
+        />
+        <Txt size={12} weight="bold" style={styles.month}>{monthLabel}</Txt>
+        <Btn
+          accessibilityLabel="Próximo mês"
+          disabled={!canMoveForward}
+          label="›"
+          onPress={() => onMonthChange(1)}
+          style={styles.monthButton}
+        />
+      </View>
 
-      {error ? <Text color={COLORS.pink} fontSize={13}>{error}</Text> : null}
+      {error ? <Txt color={HEX.alert}>{error}</Txt> : null}
       {notificationError ? (
-        <Text color={COLORS.orange} fontSize={12}>{notificationError}</Text>
+        <Txt color={HEX.warn} size={12}>{notificationError}</Txt>
       ) : null}
-      {loading ? <ActivityIndicator color={HEX.lime} /> : null}
+      {loading ? <ActivityIndicator color={HEX.acid} /> : null}
 
-      <Card
-        backgroundColor={COLORS.surface}
-        borderColor={COLORS.line}
-        borderWidth={1}
-        p={18}
-        rounded={20}
-      >
-        <Text color={COLORS.muted} fontSize={11} fontWeight="900" letterSpacing={1}>
-          OURO GASTO NESTE MÊS
-        </Text>
-        <Text color={COLORS.pink} fontSize={32} fontWeight="900" mt={8}>
+      <Panel index="/01" title="Saídas do mês">
+        <Txt adjustsFontSizeToFit numberOfLines={1} size={32} weight="bold">
           {formatFinancialValue(summary.expenseCents, showFinancialValues)}
-        </Text>
-        <Text color={comparisonColor} fontSize={11} fontWeight="800" mt={8}>
+        </Txt>
+        <Txt color={comparisonColor} size={11} weight="medium" style={styles.gapTop}>
           {comparisonLabel}
-        </Text>
+        </Txt>
         {hasPreviousMonthExpenses ? (
-          <Text color={COLORS.muted} fontSize={11} mt={4}>
+          <Txt color={HEX.ash} size={11} style={styles.gapSmall}>
             Mês anterior: {formatFinancialValue(previousMonthExpenseCents, showFinancialValues)}
-          </Text>
+          </Txt>
         ) : null}
-      </Card>
+        <Btn
+          arrow
+          label="Novo lançamento"
+          onPress={onAddTransaction}
+          style={styles.cta}
+          variant="primary"
+        />
+      </Panel>
 
-      <XStack gap={10} style={{ flexDirection: 'row' }}>
+      <View style={styles.metrics}>
         <MetricCard
-          label="OURO RECEBIDO ESTE MÊS"
+          label="Entradas no mês"
           value={summary.incomeCents}
           showFinancialValues={showFinancialValues}
-          color="blue"
+          color={HEX.acid}
           symbol="↗"
         />
         <MetricCard
-          label="OURO GASTO ESTE MÊS"
+          label="Saídas no mês"
           value={summary.expenseCents}
           showFinancialValues={showFinancialValues}
-          color="pink"
+          color={HEX.bone}
           symbol="↙"
         />
-      </XStack>
+      </View>
 
       <CategoryBudgetList
         budgets={budgets}
@@ -178,96 +143,101 @@ export function FinanceDashboard({
         onEnableNotifications={onEnableNotifications}
       />
 
-      <Card
-        backgroundColor={COLORS.surface}
-        borderColor={COLORS.line}
-        borderWidth={1}
-        p={16}
-        rounded={20}
-      >
-        <Text color={COLORS.white} fontSize={15} fontWeight="900">
-          PARA ONDE FOI O OURO
-        </Text>
+      <Panel index="/03" title="Fluxo de saída">
         {analytics.categoryExpenses.length === 0 ? (
-          <Text color={COLORS.muted} fontSize={13} mt={12}>
-            Registre gastos para descobrir para onde seu ouro está indo.
-          </Text>
+          <Txt color={HEX.ash} size={12}>
+            Registre despesas para ver para onde o dinheiro está indo.
+          </Txt>
         ) : (
-          <YStack gap={14} mt={14}>
-            {analytics.categoryExpenses.map((category, index) => {
+          <View style={styles.categories}>
+            {analytics.categoryExpenses.map((category) => {
               const percentage = summary.expenseCents > 0
                 ? Math.round((category.expenseCents / summary.expenseCents) * 100)
                 : 0;
-              const barColor = category.color || (index % 2 === 0 ? HEX.pink : HEX.orange);
+              const color = resolveCategoryColor(category.color);
 
               return (
-                <YStack key={category.category} gap={7}>
-                  <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
-                    <Text color={COLORS.white} fontSize={12} fontWeight="800">
-                      {category.icon} {category.category}
-                    </Text>
-                    <Text color={COLORS.muted} fontSize={11}>
-                      {formatFinancialValue(category.expenseCents, showFinancialValues)} · {percentage}%
-                    </Text>
-                  </XStack>
-                  <View style={styles.categoryBarTrack}>
-                    <View
-                      style={[
-                        styles.categoryBarFill,
-                        { width: `${percentage}%`, backgroundColor: barColor },
-                      ]}
-                    />
+                <View key={category.category} style={styles.category}>
+                  <View style={styles.categoryHeader}>
+                    <CategoryIcon color={color} icon={category.icon} size={16} />
+                    <Txt numberOfLines={1} size={12} weight="medium" style={styles.flex}>
+                      {category.category}
+                    </Txt>
+                    <Txt color={HEX.ash} size={11}>
+                      {formatFinancialValue(category.expenseCents, showFinancialValues)} / {percentage}%
+                    </Txt>
                   </View>
-                </YStack>
+                  <SegmentBar color={color} percentage={percentage} />
+                </View>
               );
             })}
-          </YStack>
+          </View>
         )}
-      </Card>
+      </Panel>
 
-      <Card
-        backgroundColor={COLORS.surface}
-        borderColor={COLORS.line}
-        borderWidth={1}
-        p={16}
-        rounded={20}
-      >
-        <Text color={COLORS.white} fontSize={15} fontWeight="900">
-          ENTRADAS E SAÍDAS DO TESOURO
-        </Text>
+      <Panel index="/04" title="Carga de gastos">
         {expenseToIncomePercent === null ? (
-          <Text color={COLORS.muted} fontSize={13} mt={8}>
-            Registre entradas de ouro para comparar com os gastos do mês.
-          </Text>
+          <Txt color={HEX.ash} size={12}>
+            Registre entradas para comparar com os gastos do mês.
+          </Txt>
         ) : (
           <>
-            <Progress
-              value={Math.min(expenseToIncomePercent, 100)}
-              max={100}
-              backgroundColor={COLORS.line}
-              style={{ height: 9, marginTop: 12 }}
-            >
-              <Progress.Indicator backgroundColor={COLORS.blue} />
-            </Progress>
-            <Text color={COLORS.muted} fontSize={11} mt={8}>
-              {expenseToIncomePercent}% do ouro recebido neste mês corresponde a gastos.
-            </Text>
+            <SegmentBar
+              color={expenseToIncomePercent >= 100 ? HEX.alert : HEX.acid}
+              percentage={expenseToIncomePercent}
+            />
+            <Txt color={HEX.ash} size={11} style={styles.gapTop}>
+              As despesas equivalem a {expenseToIncomePercent}% das entradas deste mês.
+            </Txt>
           </>
         )}
-      </Card>
-    </YStack>
+      </Panel>
+    </View>
   );
 }
 
-const styles = {
-  categoryBarTrack: {
-    height: 8,
-    borderRadius: 99,
-    backgroundColor: HEX.moss,
-    overflow: 'hidden' as const,
+const styles = StyleSheet.create({
+  page: {
+    gap: 12,
+    paddingTop: 14,
   },
-  categoryBarFill: {
-    height: '100%',
-    borderRadius: 99,
+  monthRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
   },
-};
+  monthButton: {
+    width: 48,
+  },
+  month: {
+    flex: 1,
+    textAlign: 'center',
+  },
+  gapTop: {
+    marginTop: 10,
+  },
+  gapSmall: {
+    marginTop: 4,
+  },
+  cta: {
+    marginTop: 16,
+  },
+  metrics: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  categories: {
+    gap: 14,
+  },
+  category: {
+    gap: 8,
+  },
+  categoryHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
+  flex: {
+    flex: 1,
+  },
+});

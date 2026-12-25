@@ -1,5 +1,4 @@
-import { ActivityIndicator, StyleSheet } from 'react-native';
-import { Button, Card, Progress, Text, XStack, YStack } from 'tamagui';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import type {
   Category,
   Summary,
@@ -7,10 +6,12 @@ import type {
   TransactionFilters as TransactionFilterValues,
 } from '../financeDatabase';
 import { formatFinancialValue } from '../financeFormat';
-import { COLORS } from '../theme';
+import { HEX } from '../theme';
+import { HeroArt } from './HeroArt';
 import { MetricCard } from './MetricCard';
 import { TransactionRow } from './TransactionRow';
 import { TransactionFilters } from './TransactionFilters';
+import { Btn, HazardStripes, Panel, SectionTitle, SegmentBar, Txt } from './ui';
 
 export function FinanceOverview({
   summary,
@@ -38,168 +39,161 @@ export function FinanceOverview({
   onApplyFilters: (filters: TransactionFilterValues) => void;
 }) {
   return (
-    <>
-      <Card
-        backgroundColor={COLORS.gold}
-        borderColor={COLORS.gold}
-        rounded={26}
-        borderWidth={1}
-        p={20}
-        mt={20}
-        style={styles.balanceCard}
-      >
-        <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
-          <Text color={COLORS.background} fontSize={11} fontWeight="900" letterSpacing={1.5}>
-            TESOURO ATUAL
-          </Text>
-          <Text color={COLORS.background} fontSize={22}>✳</Text>
-        </XStack>
-        <Text color={COLORS.background} fontSize={34} fontWeight="900" letterSpacing={-1.8} mt={12}>
-          {formatFinancialValue(summary.balanceCents, showFinancialValues)}
-        </Text>
-        <Text color={COLORS.background} fontSize={12} fontWeight="700" mt={16}>
-          OURO RECEBIDO MENOS OURO GASTO
-        </Text>
-      </Card>
-
-      <Card
-        backgroundColor={COLORS.surface}
-        borderColor={COLORS.line}
-        rounded={20}
-        borderWidth={1}
-        p={16}
-        mt={16}
-      >
-        <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
-          <YStack>
-            <Text color={COLORS.white} fontSize={15} fontWeight="900">
-              SUA JORNADA
-            </Text>
-            <Text color={COLORS.muted} fontSize={12} mt={4}>
-              10 XP por registro
-            </Text>
-          </YStack>
-          <Text color={COLORS.gold} fontSize={20} fontWeight="900">
-            {summary.xp} XP
-          </Text>
-        </XStack>
-        <Progress
-          value={summary.xpIntoLevel}
-          max={summary.xpToNextLevel}
-          backgroundColor={COLORS.line}
-          style={{ height: 9, marginTop: 12 }}
+    <View style={styles.page}>
+      <Panel index="/01" title="Saldo atual">
+        <HeroArt />
+        <Txt
+          adjustsFontSizeToFit
+          color={summary.balanceCents < 0 ? HEX.alert : HEX.bone}
+          numberOfLines={1}
+          size={36}
+          weight="bold"
+          style={styles.balance}
         >
-          <Progress.Indicator backgroundColor={COLORS.lime} />
-        </Progress>
-        <Text color={COLORS.muted} fontSize={11} mt={8}>
-          {summary.xpToNextLevel - summary.xpIntoLevel} XP até o próximo nível
-        </Text>
-      </Card>
+          {formatFinancialValue(summary.balanceCents, showFinancialValues)}
+        </Txt>
+        <Txt color={HEX.acid} size={11}>Entradas menos saídas, desde o início.</Txt>
+        <Btn
+          arrow
+          label="Novo lançamento"
+          onPress={onAddTransaction}
+          style={styles.cta}
+          variant="primary"
+        />
+      </Panel>
 
-      <XStack gap={12} mt={16} style={{ flexDirection: 'row' }}>
+      <View style={styles.metrics}>
         <MetricCard
-          label="OURO RECEBIDO ESTE MÊS"
+          label="Entradas no mês"
           value={summary.incomeCents}
           showFinancialValues={showFinancialValues}
-          color="blue"
+          color={HEX.acid}
           symbol="↗"
         />
         <MetricCard
-          label="OURO GASTO ESTE MÊS"
+          label="Saídas no mês"
           value={summary.expenseCents}
           showFinancialValues={showFinancialValues}
-          color="pink"
+          color={HEX.bone}
           symbol="↙"
         />
-      </XStack>
+      </View>
 
-      <YStack gap={12} mt={24} mb={12}>
-        <YStack gap={0}>
-          <Text color={COLORS.white} fontSize={20} fontWeight="900" letterSpacing={-0.6}>
-            REGISTROS DA JORNADA
-          </Text>
-          <Text color={COLORS.muted} fontSize={11} letterSpacing={1}>
-            ACOMPANHE O FLUXO DO SEU OURO
-          </Text>
-        </YStack>
-        <Button
-          backgroundColor={COLORS.orange}
-          rounded={14}
-          color={COLORS.white}
-          fontSize={13}
-          fontWeight="900"
-          h={44}
-          onPress={onAddTransaction}
-          w="100%"
-        >
-          + REGISTRAR MOVIMENTAÇÃO
-        </Button>
-      </YStack>
+      <Panel index="/02" title="Status do sistema">
+        <View style={styles.statusLine}>
+          <Txt color={HEX.ash} size={11}>NÍVEL_DE_ACESSO</Txt>
+          <Txt color={HEX.acid} size={11} weight="bold">
+            {String(summary.level).padStart(2, '0')}
+          </Txt>
+        </View>
+        <View style={styles.statusLine}>
+          <Txt color={HEX.ash} size={11}>DADOS_SINCRONIZADOS</Txt>
+          <Txt size={11} weight="bold">{summary.xp} bits</Txt>
+        </View>
+        <SegmentBar percentage={(summary.xpIntoLevel / summary.xpToNextLevel) * 100} />
+        <Txt color={HEX.ash} size={10} style={styles.statusHint}>
+          Cada lançamento vale 10 bits. Faltam {summary.xpToNextLevel - summary.xpIntoLevel} para o próximo nível.
+        </Txt>
+      </Panel>
 
-      <TransactionFilters
-        categories={categories}
-        activeFilters={activeFilters}
-        onApply={onApplyFilters}
-      />
+      <View style={styles.history}>
+        <SectionTitle index="/03" title="Registro de transações" />
+        <TransactionFilters
+          categories={categories}
+          activeFilters={activeFilters}
+          onApply={onApplyFilters}
+        />
 
-      {error ? (
-        <Text color={COLORS.pink} fontSize={13} mb={12}>
-          {error}
-        </Text>
-      ) : null}
-      {filtering ? (
-        <ActivityIndicator color={COLORS.lime} style={styles.loader} />
-      ) : transactions.length === 0 ? (
-        <Card
-          backgroundColor={COLORS.surface}
-          borderColor={COLORS.line}
-          rounded={18}
-          borderWidth={1}
-          p={16}
-        >
-          <Text color={COLORS.white} fontSize={15} fontWeight="800">
-            {hasActiveFilters(activeFilters)
-              ? 'Nenhum registro encontrado'
-              : 'Sua jornada começa aqui'}
-          </Text>
-          <Text color={COLORS.muted} fontSize={13} mt={8}>
-            {hasActiveFilters(activeFilters)
-              ? 'Ajuste os filtros da busca e tente novamente.'
-              : 'Registre uma entrada ou saída de ouro para acompanhar seu tesouro.'}
-          </Text>
-        </Card>
-      ) : (
-        <YStack gap={8}>
-          {transactions.map((transaction) => {
-            const category = categories.find((item) => item.name === transaction.category);
-            return (
-              <TransactionRow
-                key={transaction.id}
-                onDelete={() => onDeleteTransaction(transaction)}
-                onEdit={() => onEditTransaction(transaction)}
-                transaction={transaction}
-                showFinancialValues={showFinancialValues}
-                categoryIcon={category?.icon}
-                categoryColor={category?.color}
-              />
-            );
-          })}
-        </YStack>
-      )}
+        {error ? <Txt color={HEX.alert} style={styles.error}>{error}</Txt> : null}
+        {filtering ? (
+          <ActivityIndicator color={HEX.acid} style={styles.loader} />
+        ) : transactions.length === 0 ? (
+          <Panel>
+            <Txt weight="bold">
+              {hasActiveFilters(activeFilters)
+                ? '> nenhum registro encontrado'
+                : '> sem registros ainda_'}
+            </Txt>
+            <Txt color={HEX.ash} size={12} style={styles.emptyHint}>
+              {hasActiveFilters(activeFilters)
+                ? 'Ajuste os filtros da busca e tente novamente.'
+                : 'Toque em Novo lançamento para registrar uma entrada ou saída.'}
+            </Txt>
+          </Panel>
+        ) : (
+          <View style={styles.list}>
+            {transactions.map((transaction) => {
+              const category = categories.find((item) => item.name === transaction.category);
+              return (
+                <TransactionRow
+                  key={transaction.id}
+                  onDelete={() => onDeleteTransaction(transaction)}
+                  onEdit={() => onEditTransaction(transaction)}
+                  transaction={transaction}
+                  showFinancialValues={showFinancialValues}
+                  categoryIcon={category?.icon}
+                  categoryColor={category?.color}
+                />
+              );
+            })}
+          </View>
+        )}
+      </View>
 
-      <Text color="dust" fontSize={10} fontWeight="800" letterSpacing={1.3} text="center" mt={20}>
-        LOOT · SUA JORNADA FINANCEIRA
-      </Text>
-    </>
+      <View style={styles.footer}>
+        <HazardStripes />
+        <Txt color={HEX.acid} size={10} weight="medium" style={styles.footerText}>
+          &gt; DADOS SALVOS NESTE APARELHO_
+        </Txt>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  balanceCard: {
-    transform: [{ rotate: '-1deg' }],
+  page: {
+    gap: 12,
+    paddingTop: 14,
+  },
+  balance: {
+    marginTop: 12,
+  },
+  cta: {
+    marginTop: 18,
+  },
+  metrics: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  statusLine: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  statusHint: {
+    marginTop: 10,
+  },
+  history: {
+    marginTop: 14,
+  },
+  error: {
+    marginBottom: 12,
   },
   loader: {
     marginVertical: 24,
+  },
+  emptyHint: {
+    marginTop: 8,
+  },
+  list: {
+    gap: 8,
+  },
+  footer: {
+    gap: 10,
+    marginTop: 16,
+  },
+  footerText: {
+    textAlign: 'center',
   },
 });
 

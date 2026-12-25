@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Button, Card, Text, XStack, YStack } from 'tamagui';
+import { StyleSheet, View } from 'react-native';
 import type { Category, CategoryDraft } from '../financeDatabase';
-import { COLORS } from '../theme';
+import { HEX, resolveCategoryColor } from '../theme';
 import { CategoryEditorModal } from './CategoryEditorModal';
+import { CategoryIcon } from './CategoryIcon';
+import { Btn, Panel, SectionTitle, Txt } from './ui';
 
 export function CategoryManager({
   categories,
@@ -49,90 +51,44 @@ export function CategoryManager({
   }
 
   return (
-    <YStack gap={14} mt={20}>
-      <YStack gap={4}>
-        <Text color={COLORS.white} fontSize={22} fontWeight="900">
-          CATEGORIAS
-        </Text>
-        <Text color={COLORS.muted} fontSize={12}>
-          Organize os registros da sua jornada por categoria.
-        </Text>
-      </YStack>
+    <View style={styles.page}>
+      <SectionTitle
+        index="/01"
+        title="Categorias"
+        hint="Organize os lançamentos por setor de gasto."
+      />
+      <Btn arrow label="Nova categoria" onPress={() => openEditor(null)} variant="primary" />
 
-      <Button
-        backgroundColor={COLORS.orange}
-        color={COLORS.white}
-        fontWeight="900"
-        h={46}
-        onPress={() => openEditor(null)}
-        rounded={14}
-        w="100%"
-      >
-        + NOVA CATEGORIA
-      </Button>
-
-      {error ? <Text color={COLORS.pink} fontSize={13}>{error}</Text> : null}
-      {categories.map((category) => (
-        <Card
-          key={category.id}
-          backgroundColor={COLORS.surface}
-          borderColor={COLORS.line}
-          borderWidth={1}
-          p={14}
-          rounded={16}
-          opacity={category.archived ? 0.65 : 1}
-        >
-          <XStack items="center" gap={10} style={{ flexDirection: 'row' }}>
-            <Text
-              fontSize={20}
-              p={8}
-              rounded={12}
-              style={{
-                backgroundColor: `${category.color}30`,
-                color: category.color,
-              }}
-            >
-              {category.icon}
-            </Text>
-            <YStack flex={1} gap={3}>
-              <Text color={COLORS.white} fontSize={14} fontWeight="900" numberOfLines={1}>
-                {category.name}
-              </Text>
-              {category.archived ? (
-                <Text color={COLORS.muted} fontSize={10}>ARQUIVADA</Text>
-              ) : null}
-            </YStack>
-            <Button
-              backgroundColor={COLORS.field}
-              color={COLORS.white}
-              fontSize={10}
-              fontWeight="800"
-              h={36}
-              onPress={() => openEditor(category)}
-              rounded={10}
-            >
-              EDITAR
-            </Button>
-          </XStack>
-          <Button
-            backgroundColor={category.archived ? COLORS.blue : COLORS.line}
-            color={category.archived ? COLORS.background : COLORS.white}
-            disabled={busyCategory === category.id}
-            fontSize={10}
-            fontWeight="900"
-            h={34}
-            mt={10}
-            onPress={() => void setArchived(category, !category.archived)}
-            rounded={10}
-          >
-            {busyCategory === category.id
-              ? 'ATUALIZANDO...'
-              : category.archived
-                ? 'RESTAURAR CATEGORIA'
-                : 'ARQUIVAR CATEGORIA'}
-          </Button>
-        </Card>
-      ))}
+      {error ? <Txt color={HEX.alert}>{error}</Txt> : null}
+      {categories.map((category) => {
+        const color = resolveCategoryColor(category.color);
+        return (
+          <Panel key={category.id} style={category.archived ? styles.archived : undefined}>
+            <View style={styles.row}>
+              <View style={[styles.icon, { borderColor: color }]}>
+                <CategoryIcon color={color} icon={category.icon} />
+              </View>
+              <View style={styles.name}>
+                <Txt numberOfLines={1} size={13} weight="bold">{category.name}</Txt>
+                {category.archived ? (
+                  <Txt color={HEX.ash} size={10}>ARQUIVADA</Txt>
+                ) : null}
+              </View>
+              <Btn label="Editar" onPress={() => openEditor(category)} />
+            </View>
+            <Btn
+              disabled={busyCategory === category.id}
+              label={busyCategory === category.id
+                ? 'Atualizando...'
+                : category.archived
+                  ? 'Restaurar categoria'
+                  : 'Arquivar categoria'}
+              onPress={() => void setArchived(category, !category.archived)}
+              style={styles.archive}
+            />
+          </Panel>
+        );
+      })}
 
       {editorVisible ? (
         <CategoryEditorModal
@@ -151,6 +107,36 @@ export function CategoryManager({
           }}
         />
       ) : null}
-    </YStack>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  page: {
+    gap: 10,
+    paddingTop: 14,
+  },
+  archived: {
+    opacity: 0.55,
+  },
+  row: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+  },
+  icon: {
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 42,
+    justifyContent: 'center',
+    width: 42,
+  },
+  name: {
+    flex: 1,
+    gap: 3,
+  },
+  archive: {
+    marginTop: 10,
+    minHeight: 34,
+  },
+});

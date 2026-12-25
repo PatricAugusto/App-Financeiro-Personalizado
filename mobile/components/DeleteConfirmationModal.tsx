@@ -1,7 +1,7 @@
 import { Modal, StyleSheet, View } from 'react-native';
-import { Button, Text, XStack, YStack } from 'tamagui';
 import type { Transaction } from '../financeDatabase';
-import { COLORS } from '../theme';
+import { HEX } from '../theme';
+import { Btn, Txt } from './ui';
 
 export function DeleteConfirmationModal({
   transaction,
@@ -28,55 +28,23 @@ export function DeleteConfirmationModal({
       visible={transaction !== null}
     >
       <View style={styles.backdrop}>
-        <YStack
-          backgroundColor={COLORS.surface}
-          borderColor={COLORS.line}
-          borderWidth={1}
-          gap={14}
-          p={20}
-          rounded={20}
-          style={styles.card}
-        >
-          <Text color={COLORS.pink} fontSize={12} fontWeight="900" letterSpacing={1}>
-            EXCLUIR LANÇAMENTO?
-          </Text>
-          <Text color={COLORS.white} fontSize={15} fontWeight="700">
-            {transaction?.title}
-          </Text>
-          <Text color={COLORS.muted} fontSize={13}>
-            Essa ação não pode ser desfeita.
-          </Text>
-          {error ? <Text color={COLORS.pink} fontSize={12}>{error}</Text> : null}
-          <XStack gap={10} style={{ flexDirection: 'row' }}>
-            <Button
-              backgroundColor={COLORS.line}
-              color={COLORS.white}
+        <View style={styles.card}>
+          <Txt color={HEX.alert} size={14} weight="bold">Excluir lançamento?</Txt>
+          <Txt size={14} weight="medium">{transaction?.title}</Txt>
+          <Txt color={HEX.ash} size={12}>Essa ação não pode ser desfeita.</Txt>
+          {error ? <Txt color={HEX.alert} size={12}>{error}</Txt> : null}
+          <View style={styles.actions}>
+            <Btn disabled={deleting} label="Cancelar" onPress={onCancel} style={styles.flex} />
+            <Btn
               disabled={deleting}
-              flex={1}
-              fontSize={11}
-              fontWeight="900"
-              h={44}
-              onPress={onCancel}
-              rounded={12}
-            >
-              CANCELAR
-            </Button>
-            <Button
-              backgroundColor={COLORS.pink}
-              color={COLORS.white}
-              disabled={deleting}
-              flex={1}
-              fontSize={11}
-              fontWeight="900"
-              h={44}
+              label={deleting ? 'Excluindo...' : 'Excluir'}
               onPress={onConfirm}
-              opacity={deleting ? 0.7 : 1}
-              rounded={12}
-            >
-              {deleting ? 'EXCLUINDO...' : 'EXCLUIR'}
-            </Button>
-          </XStack>
-        </YStack>
+              selected
+              style={styles.flex}
+              variant="danger"
+            />
+          </View>
+        </View>
       </View>
     </Modal>
   );
@@ -87,9 +55,21 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 20,
-    backgroundColor: 'rgba(20,32,28,0.88)',
+    backgroundColor: 'rgba(10,11,10,0.88)',
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  flex: {
+    flex: 1,
   },
   card: {
+    backgroundColor: HEX.panel,
+    borderColor: HEX.alert,
+    borderWidth: 1,
+    gap: 14,
+    padding: 20,
     width: '100%',
     maxWidth: 420,
     alignSelf: 'center',

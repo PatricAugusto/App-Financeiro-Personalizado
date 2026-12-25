@@ -1,7 +1,7 @@
-import { Platform } from 'react-native';
-import { Card, Text, XStack } from 'tamagui';
+import { StyleSheet } from 'react-native';
 import { formatFinancialValue } from '../financeFormat';
-import { COLORS } from '../theme';
+import { HEX } from '../theme';
+import { Panel, Txt } from './ui';
 
 export function MetricCard({
   label,
@@ -13,41 +13,34 @@ export function MetricCard({
   label: string;
   value: number;
   showFinancialValues: boolean;
-  color: 'blue' | 'pink';
+  color: string;
   symbol: string;
 }) {
   return (
-    <Card
-      backgroundColor={COLORS.surface}
-      borderColor={COLORS.line}
-      rounded={18}
-      borderWidth={1}
-      flex={1}
-      p={12}
-    >
-      <XStack items="center" gap={4} style={{ flexDirection: 'row' }}>
-        <Text
-          color={COLORS.muted}
-          flex={1}
-          fontSize={9}
-          fontWeight="900"
-          letterSpacing={0.6}
-          numberOfLines={2}
-        >
-          {label}
-        </Text>
-        <Text color={color} fontSize={15} fontWeight="900">{symbol}</Text>
-      </XStack>
-      <Text
+    <Panel style={styles.card}>
+      <Txt color={HEX.ash} numberOfLines={1} size={10} weight="medium">
+        {symbol} {label}
+      </Txt>
+      <Txt
+        adjustsFontSizeToFit
         color={color}
-        fontSize={18}
-        fontWeight="900"
-        mt={12}
         numberOfLines={1}
-        {...(Platform.OS === 'web' ? {} : { adjustsFontSizeToFit: true })}
+        size={17}
+        weight="bold"
+        style={styles.value}
       >
         {formatFinancialValue(value, showFinancialValues)}
-      </Text>
-    </Card>
+      </Txt>
+    </Panel>
   );
 }
+
+const styles = StyleSheet.create({
+  card: {
+    flex: 1,
+    padding: 12,
+  },
+  value: {
+    marginTop: 10,
+  },
+});

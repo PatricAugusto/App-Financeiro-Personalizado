@@ -1,8 +1,23 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet } from 'react-native';
-import { Button, Input, Text, XStack, YStack } from 'tamagui';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import type { Category, CategoryDraft } from '../financeDatabase';
-import { CATEGORY_COLORS, CATEGORY_ICONS, COLORS } from '../theme';
+import {
+  CATEGORY_COLORS,
+  CATEGORY_ICONS,
+  HEX,
+  resolveCategoryColor,
+  resolveCategoryIcon,
+} from '../theme';
+import { CategoryIcon } from './CategoryIcon';
+import { Btn, Field, FieldLabel, Txt } from './ui';
 
 export function CategoryEditorModal({
   visible,
@@ -18,8 +33,12 @@ export function CategoryEditorModal({
   onSaved: () => void;
 }) {
   const [name, setName] = useState(category?.name ?? '');
-  const [icon, setIcon] = useState(category?.icon ?? CATEGORY_ICONS[0]);
-  const [color, setColor] = useState(category?.color ?? CATEGORY_COLORS[0]);
+  const [icon, setIcon] = useState<string>(
+    category ? resolveCategoryIcon(category.icon) : CATEGORY_ICONS[0],
+  );
+  const [color, setColor] = useState(
+    category ? resolveCategoryColor(category.color) : CATEGORY_COLORS[0],
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -59,119 +78,80 @@ export function CategoryEditorModal({
           onPress={close}
           style={styles.backdropPressable}
         />
-        <YStack
-          backgroundColor={COLORS.surface}
-          borderColor={COLORS.line}
-          borderWidth={1}
-          gap={16}
-          p={20}
-          pb={28}
-          style={styles.form}
-        >
-          <XStack items="center" justify="space-between" style={{ flexDirection: 'row' }}>
-            <YStack>
-              <Text color={COLORS.lime} fontSize={11} fontWeight="900" letterSpacing={1.4}>
-                PERSONALIZE SUAS CATEGORIAS
-              </Text>
-              <Text color={COLORS.white} fontSize={23} fontWeight="900">
+        <View style={styles.form}>
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            <View style={styles.header}>
+              <Txt size={20} weight="bold" style={styles.flex}>
                 {category ? 'Editar categoria' : 'Nova categoria'}
-              </Text>
-            </YStack>
-            <Button
-              backgroundColor={COLORS.line}
-              color={COLORS.white}
+              </Txt>
+              <Btn
+                accessibilityLabel="Fechar"
+                disabled={saving}
+                label="×"
+                onPress={close}
+                style={styles.close}
+              />
+            </View>
+
+            <View style={styles.group}>
+              <FieldLabel>Nome</FieldLabel>
+              <Field
+                autoCapitalize="words"
+                maxLength={40}
+                onChangeText={setName}
+                placeholder="Ex.: Saúde"
+                value={name}
+              />
+            </View>
+
+            <View style={styles.group}>
+              <FieldLabel>Ícone</FieldLabel>
+              <View style={styles.options}>
+                {CATEGORY_ICONS.map((item) => (
+                  <Pressable
+                    key={item}
+                    accessibilityLabel={`Ícone ${item}`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: icon === item }}
+                    onPress={() => setIcon(item)}
+                    style={[styles.icon, icon === item && { backgroundColor: color, borderColor: color }]}
+                  >
+                    <CategoryIcon color={icon === item ? HEX.void : HEX.bone} icon={item} />
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+
+            <View style={styles.group}>
+              <FieldLabel>Cor</FieldLabel>
+              <View style={styles.options}>
+                {CATEGORY_COLORS.map((item) => (
+                  <Pressable
+                    key={item}
+                    accessibilityLabel={`Cor ${item}`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: color === item }}
+                    onPress={() => setColor(item)}
+                    style={[styles.swatch, color === item && styles.swatchSelected]}
+                  >
+                    <View style={[styles.swatchColor, { backgroundColor: item }]} />
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+
+            {error ? <Txt color={HEX.alert}>{error}</Txt> : null}
+            <Btn
+              arrow
               disabled={saving}
-              h={40}
-              onPress={close}
-              rounded={20}
-              w={40}
-            >
-              ×
-            </Button>
-          </XStack>
-
-          <YStack gap={8}>
-            <FieldLabel>NOME</FieldLabel>
-            <Input
-              autoCapitalize="words"
-              backgroundColor={COLORS.field}
-              borderColor={COLORS.fieldBorder}
-              color={COLORS.white}
-              maxLength={40}
-              onChangeText={setName}
-              placeholder="Ex.: Saúde"
-              value={name}
+              label={saving ? 'Salvando...' : 'Salvar categoria'}
+              onPress={() => void save()}
+              variant="primary"
             />
-          </YStack>
-
-          <YStack gap={8}>
-            <FieldLabel>ÍCONE</FieldLabel>
-            <XStack flexWrap="wrap" gap={8} style={{ flexDirection: 'row' }}>
-              {CATEGORY_ICONS.map((item) => (
-                <Button
-                  key={item}
-                  accessibilityLabel={`Ícone ${item}`}
-                  backgroundColor={COLORS.field}
-                  borderColor={COLORS.fieldBorder}
-                  borderWidth={1}
-                  color={COLORS.white}
-                  fontSize={18}
-                  h={42}
-                  onPress={() => setIcon(item)}
-                  rounded={12}
-                  style={icon === item ? { backgroundColor: color, borderColor: color } : undefined}
-                  w={42}
-                >
-                  {item}
-                </Button>
-              ))}
-            </XStack>
-          </YStack>
-
-          <YStack gap={8}>
-            <FieldLabel>COR</FieldLabel>
-            <XStack flexWrap="wrap" gap={10} style={{ flexDirection: 'row' }}>
-              {CATEGORY_COLORS.map((item) => (
-                <Button
-                  key={item}
-                  accessibilityLabel={`Cor ${item}`}
-                  backgroundColor={COLORS.field}
-                  borderColor={COLORS.fieldBorder}
-                  borderWidth={color === item ? 3 : 1}
-                  h={34}
-                  onPress={() => setColor(item)}
-                  rounded={18}
-                  style={{ backgroundColor: item }}
-                  w={34}
-                />
-              ))}
-            </XStack>
-          </YStack>
-
-          {error ? <Text color={COLORS.pink} fontSize={13}>{error}</Text> : null}
-          <Button
-            backgroundColor={COLORS.orange}
-            color={COLORS.background}
-            disabled={saving}
-            fontSize={13}
-            fontWeight="900"
-            h={48}
-            onPress={() => void save()}
-            rounded={14}
-          >
-            {saving ? 'SALVANDO...' : 'SALVAR CATEGORIA'}
-          </Button>
-        </YStack>
+          </ScrollView>
+        </View>
       </KeyboardAvoidingView>
     </Modal>
-  );
-}
-
-function FieldLabel({ children }: { children: string }) {
-  return (
-    <Text color={COLORS.muted} fontSize={11} fontWeight="800" letterSpacing={1}>
-      {children}
-    </Text>
   );
 }
 
@@ -179,14 +159,61 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(20,32,28,0.88)',
+    backgroundColor: 'rgba(10,11,10,0.88)',
   },
   backdropPressable: {
     flex: 1,
   },
   form: {
-    flexShrink: 0,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    backgroundColor: HEX.panel,
+    borderTopColor: HEX.acid,
+    borderTopWidth: 2,
+    flexShrink: 1,
+    maxHeight: '92%',
+  },
+  content: {
+    gap: 16,
+    padding: 20,
+    paddingBottom: 28,
+  },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+  },
+  flex: {
+    flex: 1,
+  },
+  close: {
+    width: 44,
+  },
+  group: {
+    gap: 8,
+  },
+  options: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  icon: {
+    alignItems: 'center',
+    borderColor: HEX.line,
+    borderWidth: 1,
+    height: 44,
+    justifyContent: 'center',
+    width: 44,
+  },
+  swatch: {
+    borderColor: 'transparent',
+    borderWidth: 2,
+    height: 38,
+    padding: 3,
+    width: 38,
+  },
+  swatchSelected: {
+    borderColor: HEX.bone,
+  },
+  swatchColor: {
+    flex: 1,
   },
 });

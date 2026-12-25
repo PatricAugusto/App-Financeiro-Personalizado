@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
-import { Platform } from 'react-native';
-import { Button, Input, Text, YStack } from 'tamagui';
+import { Platform, StyleSheet, View } from 'react-native';
 import { dateFromInputValue, dateInputValue } from '../financeDate';
-import { COLORS } from '../theme';
+import { Btn, Field, FieldLabel } from './ui';
 
 export function DatePickerField({
   label,
@@ -20,41 +19,29 @@ export function DatePickerField({
   const selectedDate = value ? dateFromInputValue(value) : new Date();
 
   return (
-    <YStack gap={8}>
-      <Text color={COLORS.muted} fontSize={11} fontWeight="800" letterSpacing={1}>
-        {label}
-      </Text>
+    <View style={styles.group}>
+      <FieldLabel>{label}</FieldLabel>
       {Platform.OS === 'web' ? (
-        <Input
+        <Field
           autoCapitalize="none"
-          backgroundColor={COLORS.field}
-          borderColor={COLORS.fieldBorder}
-          color={COLORS.white}
           onChangeText={onChange}
           placeholder="AAAA-MM-DD"
           value={value}
         />
       ) : (
-        <Button
-          backgroundColor={COLORS.field}
-          borderColor={COLORS.fieldBorder}
-          borderWidth={1}
-          color={COLORS.white}
-          h={44}
-          onPress={() => setPickerVisible((current) => !current)}
-          rounded={13}
-        >
-          {value
+        <Btn
+          label={value
             ? selectedDate.toLocaleDateString('pt-BR', {
               day: '2-digit',
-              month: 'long',
+              month: 'short',
               year: 'numeric',
             })
             : 'Selecionar data'}
-        </Button>
+          onPress={() => setPickerVisible((current) => !current)}
+        />
       )}
       {pickerVisible && Platform.OS !== 'web' ? (
-        <YStack gap={8}>
+        <View style={styles.group}>
           <DateTimePicker
             maximumDate={maximumDate}
             mode="date"
@@ -70,17 +57,16 @@ export function DatePickerField({
             }}
           />
           {Platform.OS === 'ios' ? (
-            <Button
-              backgroundColor={COLORS.line}
-              color={COLORS.white}
-              h={40}
-              onPress={() => setPickerVisible(false)}
-            >
-              CONCLUIR DATA
-            </Button>
+            <Btn label="Concluir data" onPress={() => setPickerVisible(false)} />
           ) : null}
-        </YStack>
+        </View>
       ) : null}
-    </YStack>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  group: {
+    gap: 8,
+  },
+});

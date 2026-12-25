@@ -60,8 +60,8 @@ export async function getDatabase() {
           await database.runAsync(
             `INSERT OR IGNORE INTO categories (name, icon, color) VALUES (?, ?, ?)`,
             category.name,
-            '📌',
-            '#B8343E',
+            'other',
+            '#8E9386',
           );
         }
 
