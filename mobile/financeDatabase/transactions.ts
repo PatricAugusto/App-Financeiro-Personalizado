@@ -1,6 +1,6 @@
 import { getDatabase } from './connection';
 import { localDayStartIso, nextLocalDayStartIso, toStoredDate } from '../financeDate';
-import type { NewTransaction, Transaction, TransactionFilters } from './types';
+import type { LastCategories, NewTransaction, Transaction, TransactionFilters } from './types';
 
 export async function createTransaction(input: NewTransaction): Promise<Transaction> {
   const database = await getDatabase();
@@ -26,6 +26,15 @@ export async function createTransaction(input: NewTransaction): Promise<Transact
   }
 
   return transaction;
+}
+
+export async function loadLastCategories(): Promise<LastCategories> {
+  const database = await getDatabase();
+  const rows = await database.getAllAsync<{ kind: Transaction['kind']; category: string }>(
+    `SELECT kind, category FROM transactions
+     WHERE id IN (SELECT MAX(id) FROM transactions GROUP BY kind)`,
+  );
+  return Object.fromEntries(rows.map((row) => [row.kind, row.category]));
 }
 
 export async function updateTransaction(

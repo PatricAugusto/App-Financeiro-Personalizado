@@ -13,6 +13,7 @@ export {
 export {
   createTransaction,
   deleteTransaction,
+  loadLastCategories,
   searchTransactions,
   updateTransaction,
 } from './financeDatabase/transactions';
@@ -23,6 +24,7 @@ export type {
   CategoryBudget,
   CategoryDraft,
   Dashboard,
+  LastCategories,
   NewTransaction,
   Summary,
   Transaction,

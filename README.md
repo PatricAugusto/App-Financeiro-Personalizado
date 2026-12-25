@@ -33,7 +33,7 @@ Abra o Expo Go no celular e leia o QR code exibido no terminal integrado do VS C
 - Pontuação de 10 bits por lançamento, com um nível de acesso a cada 100 bits.
 - Emblema Loot para dispositivos móveis e tela de abertura animada com a identidade visual do app.
 
-A interface fica separada em componentes por responsabilidade, com tema e formatação financeira compartilhados.
+A interface fica separada em componentes por responsabilidade, com tema e formatação financeira compartilhados. Cada componente tem sua pasta em `mobile/components`, com o componente em `Nome.tsx` e os estilos em `Nome.styles.ts`; o estado do app fica em `mobile/hooks`.
 O acesso ao SQLite também é separado entre conexão, lançamentos e cálculo do resumo.
 
 O banco `grana-na-rua.db` é criado automaticamente no armazenamento privado do app. Atualize o APK existente instalando o novo por cima; não desinstale o app nem limpe os dados. O package Android continua `com.kane.finance`, então a atualização mantém acesso ao banco local existente.

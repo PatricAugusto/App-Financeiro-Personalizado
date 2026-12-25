@@ -20,6 +20,8 @@ export type Summary = {
   transactionCount: number;
 };
 
+export type LastCategories = Partial<Record<TransactionKind, string>>;
+
 export type NewTransaction = Omit<Transaction, 'id' | 'createdAt'> & {
   date: string;
 };

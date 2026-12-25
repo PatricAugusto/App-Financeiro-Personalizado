@@ -87,6 +87,13 @@ export async function saveCategory(
       id,
     );
     if (current.name !== category.name) {
+      // Lançamentos sem descrição usam o nome da categoria como título.
+      await database.runAsync(
+        'UPDATE transactions SET title = ? WHERE category = ? AND title = ?',
+        category.name,
+        current.name,
+        current.name,
+      );
       await database.runAsync(
         'UPDATE transactions SET category = ? WHERE category = ?',
         category.name,
