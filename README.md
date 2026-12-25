@@ -26,6 +26,8 @@ Abra o Expo Go no celular e leia o QR code exibido no terminal integrado do VS C
 
 ## Primeiro incremento
 
+- Lançamento rápido com teclado numérico, rosca de gastos por categoria e evolução dos últimos 6 meses.
+- Backup: exportar e importar os dados em um arquivo JSON (sem senha).
 - Visão geral e resumo mensal com saldo, receitas, despesas e análise por categoria.
 - Registro de lançamentos com tipo e categoria.
 - Exclusão de lançamentos com confirmação.
@@ -40,7 +42,7 @@ O banco `grana-na-rua.db` é criado automaticamente no armazenamento privado do 
 
 ## Gerar APK Android
 
-O perfil EAS `preview` gera um APK Android para instalação direta e testes. O app usa o nome Loot, mas mantém o package Android `com.kane.finance`, o projeto EAS já vinculado e o banco local para permitir atualização por cima da instalação existente. A versão atual é `1.1.1` (`versionCode` `3`).
+O perfil EAS `preview` gera um APK Android para instalação direta e testes. O app usa o nome Loot, mas mantém o package Android `com.kane.finance`, o projeto EAS já vinculado e o banco local para permitir atualização por cima da instalação existente. A versão atual é `1.2.0` (`versionCode` `4`).
 
 Na raiz do projeto, confira o login Expo e inicie a compilação:
 

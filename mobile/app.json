@@ -2,15 +2,9 @@
   "expo": {
     "name": "Loot",
     "slug": "kane",
-    "version": "1.1.1",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "imageWidth": 220,
-      "resizeMode": "contain",
-      "backgroundColor": "#0A0B0A"
-    },
     "backgroundColor": "#0A0B0A",
     "primaryColor": "#CCF53B",
     "userInterfaceStyle": "dark",
@@ -19,7 +13,7 @@
     },
     "android": {
       "package": "com.kane.finance",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#0A0B0A",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -34,7 +28,17 @@
     "plugins": [
       "expo-sqlite",
       "@react-native-community/datetimepicker",
-      "expo-notifications"
+      "expo-notifications",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#0A0B0A"
+        }
+      ]
     ],
     "extra": {
       "eas": {
